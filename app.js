@@ -18,7 +18,7 @@
   resetState();
 
   function resetState() {
-    state = { files: [], groups: [], plan: [], folders: [], cancel: false, shown: ROWS_STEP, filter: 'sve', folder: null, demo: false, query: '', gridShown: GRID_STEP, root: null, rootName: '', sel: {}, edits: {}, editing: null, byPath: {}, planBy: {}, viewRows: [], filteredRows: [], lastBatch: null };
+    state = { files: [], groups: [], plan: [], folders: [], cancel: false, shown: ROWS_STEP, filter: 'sve', folder: null, demo: false, query: '', gridShown: GRID_STEP, roots: [], root: null, rootName: '', sel: {}, edits: {}, editing: null, byPath: {}, planBy: {}, viewRows: [], filteredRows: [], lastBatch: null };
   }
 
   function setPickDisabled(v) {
@@ -30,6 +30,7 @@
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('[data-act="pick"]'), function (b) { b.addEventListener('click', pick); });
+  $('restart').addEventListener('click', function () { location.reload(); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-act="demo"]'), function (b) { b.addEventListener('click', loadDemo); });
   $('q').addEventListener('input', function () {
     state.query = $('q').value.trim().toLowerCase();
@@ -72,9 +73,32 @@
     } catch (e) {
       return; // odustala
     }
-    resetState();
+    var adding = state.files.length > 0 && !state.demo && state.roots.length > 0;
+    var prefix = '';
+    if (adding) {
+      for (var j = 0; j < state.roots.length; j++) {
+        if (state.roots[j].dir.isSameEntry && await state.roots[j].dir.isSameEntry(dir)) {
+          setStatus('Ta mapa je već dodana.'); $('progress').hidden = false;
+          setTimeout(function () { $('progress').hidden = true; }, 3000);
+          return;
+        }
+      }
+      // prva mapa dobiva svoje ime ispred putova, da se mape ne pomiješaju
+      if (state.roots.length === 1) {
+        var first = state.roots[0].name;
+        state.files.forEach(function (f) { f.path = first + '/' + f.path; });
+        state.sel = {}; state.edits = {}; state.editing = null;
+      }
+      var base = dir.name, nm = base, n = 2;
+      while (state.roots.some(function (r) { return r.name === nm; })) nm = base + ' (' + (n++) + ')';
+      prefix = nm;
+      state.roots.push({ dir: dir, name: nm });
+    } else {
+      resetState();
+      state.roots = [{ dir: dir, name: dir.name }];
+    }
     state.root = dir;
-    state.rootName = dir.name;
+    state.rootName = state.roots.length > 1 ? state.roots.map(function (r) { return r.name; }).join(', ') : dir.name;
     $('apply-msg').textContent = '';
     $('undo').hidden = true;
     $('log').hidden = true;
@@ -83,10 +107,10 @@
     setPickDisabled(true);
     setStatus('Skeniram…');
     try {
-      await scan(dir, '');
+      await scan(dir, prefix);
       if (state.cancel) throw new Error('prekinuto');
       await findDuplicates();
-      finish(dir.name);
+      finish(state.rootName);
     } catch (e) {
       setStatus(e && e.message === 'prekinuto' ? 'Prekinuto. Ništa nije promijenjeno.' : 'Greška: ' + (e && e.message ? e.message : e));
       $('cancel').hidden = true;
@@ -186,6 +210,7 @@
     Object.keys(bySize).forEach(function (k) { if (bySize[k].length > 1) candidates = candidates.concat(bySize[k]); });
     for (var i = 0; i < candidates.length; i++) {
       if (state.cancel) throw new Error('prekinuto');
+      if (candidates[i].key) continue;
       setStatus('Tražim duplikate… ' + (i + 1) + ' od ' + candidates.length + ' (' + candidates[i].name + ')');
       try {
         var h = await hashFile(candidates[i]);
@@ -471,8 +496,13 @@
   }
 
   async function ensureWrite() {
-    if (!state.root || !state.root.requestPermission) return false;
-    try { return (await state.root.requestPermission({ mode: 'readwrite' })) === 'granted'; } catch (e) { return false; }
+    if (!state.roots.length || !state.roots[0].dir.requestPermission) return false;
+    try {
+      for (var i = 0; i < state.roots.length; i++) {
+        if ((await state.roots[i].dir.requestPermission({ mode: 'readwrite' })) !== 'granted') return false;
+      }
+      return true;
+    } catch (e) { return false; }
   }
 
   $('cf-go').addEventListener('click', async function () {
