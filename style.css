@@ -280,3 +280,5 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--purple);
 .cf-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
 
 .addbar { margin: 0 0 16px; }
+
+.stack .pol.has-img::before { background: var(--img) center / cover no-repeat; }

@@ -253,6 +253,36 @@
 
   function stat(label, value) { return { label: label, value: value }; }
 
+  /* Dvije polaroid fotke na vrhu prikazuju prave fotke: po jedna iz svake dodane mape, ili dvije iz prve. */
+  var polUrls = [];
+  function isThumb(f) { return f.kind === 'foto' && f.handle && /^(jpe?g|png|webp|gif)$/.test(S.extOf(f.name)); }
+  async function renderPolaroids() {
+    polUrls.forEach(function (u) { URL.revokeObjectURL(u); });
+    polUrls = [];
+    var pols = document.querySelectorAll('.stack .pol');
+    Array.prototype.forEach.call(pols, function (el) { el.classList.remove('has-img'); el.style.removeProperty('--img'); });
+    if (state.demo) return;
+    var photos = state.files.filter(isThumb);
+    if (!photos.length) return;
+    var picks = [];
+    if (state.roots.length > 1) {
+      state.roots.forEach(function (r) {
+        var f = photos.filter(function (x) { return x.path.indexOf(r.name + '/') === 0; })[0];
+        if (f && picks.length < 2) picks.push(f);
+      });
+    }
+    for (var i = 0; i < photos.length && picks.length < 2; i++) if (picks.indexOf(photos[i]) < 0) picks.push(photos[i]);
+    for (var k = 0; k < picks.length && k < pols.length; k++) {
+      try {
+        var file = await picks[k].handle.getFile();
+        var url = URL.createObjectURL(file);
+        polUrls.push(url);
+        pols[k].style.setProperty('--img', 'url("' + url + '")');
+        pols[k].classList.add('has-img');
+      } catch (e) { /* preskoči */ }
+    }
+  }
+
   function renderAll(folderName) {
     var count = { foto: 0, video: 0, dokument: 0, ostalo: 0 };
     state.files.forEach(function (f) { count[f.kind]++; });
@@ -270,6 +300,7 @@
     if (noDate) notes.push(noDate + ' datoteka nema datum snimanja pa im ne predlažem novo ime.');
     $('notes').innerHTML = notes.map(function (n) { return '<p>' + esc(n) + '</p>'; }).join('');
     $('summary').hidden = false;
+    renderPolaroids();
     renderFolders();
     renderQuick();
     renderGrid('grid-home', HOME_GRID, false);
