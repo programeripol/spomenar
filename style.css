@@ -226,7 +226,7 @@ h2.section { font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem;
   .drop-plane { right: 30px; bottom: 20px; width: 96px; }
   .demo-link, .dhero .warn { grid-column: 2; }
   h2.section { font-size: 1.3rem; }
-  .quick { scroll-snap-type: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); overflow: visible; margin: 0 0 8px; padding: 0; }
+  .quick { scroll-snap-type: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 150px)); overflow: visible; margin: 0 0 8px; padding: 0; }
   .qf { flex: none; padding: 16px 8px 12px; }
   .qf:hover:not(:disabled) { transform: translateY(-1px); }
   .qf svg { width: 70px; height: 58px; }

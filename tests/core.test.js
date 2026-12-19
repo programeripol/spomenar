@@ -116,6 +116,7 @@ t('grupiranje po mapi prve razine', () => {
   assert.strictEqual(g[0].kinds.foto, 2);
   assert.strictEqual(g[0].thumb.name, 'c.jpg'); // heic se ne koristi kao sličica
   assert.ok(g.some(x => x.name === '(glavna mapa)' && x.count === 1));
+  assert.ok(S.groupByFolder(files, 'Moje fotke').some(x => x.name === 'Moje fotke' && x.count === 1)); // korijen nosi ime odabrane mape
   assert.strictEqual(S.folderOf('x/y/z.jpg'), 'x');
   assert.strictEqual(S.folderOf('z.jpg'), '');
 });

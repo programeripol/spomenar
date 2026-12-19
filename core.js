@@ -219,12 +219,12 @@
     return i < 0 ? '' : path.slice(0, i);
   }
 
-  /* Grupira datoteke po mapi prve razine. Datoteke u korijenu idu u "(glavna mapa)". */
-  function groupByFolder(files) {
+  /* Grupira datoteke po mapi prve razine. Datoteke u korijenu nose ime odabrane mape (rootName). */
+  function groupByFolder(files, rootName) {
     var map = {};
     files.forEach(function (f) {
       var key = folderOf(f.path);
-      var g = map[key] = map[key] || { key: key, name: key || '(glavna mapa)', count: 0, size: 0, kinds: { foto: 0, video: 0, dokument: 0, ostalo: 0 }, thumb: null };
+      var g = map[key] = map[key] || { key: key, name: key || rootName || '(glavna mapa)', count: 0, size: 0, kinds: { foto: 0, video: 0, dokument: 0, ostalo: 0 }, thumb: null };
       g.count++;
       g.size += f.size;
       g.kinds[f.kind]++;

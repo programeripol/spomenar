@@ -96,7 +96,7 @@
   function finish(folderName) {
     state.groups = S.groupDuplicates(state.files);
     state.plan = S.buildPlan(state.files, state.groups);
-    state.folders = S.groupByFolder(state.files);
+    state.folders = S.groupByFolder(state.files, folderName);
     renderAll(folderName);
   }
 
