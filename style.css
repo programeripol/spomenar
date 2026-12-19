@@ -239,3 +239,5 @@ h2.section { font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem;
 .src-izmjena { background: #fff1d6; color: #8a4a1f; }
 .src-ime { background: #def0fa; color: #1f5f86; }
 .src-nepoznato { background: #fde0e6; color: #a63a30; }
+
+.all-link { text-align: center; margin: 14px 0 4px; }

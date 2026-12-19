@@ -216,6 +216,9 @@
     renderQuick();
     renderGrid('grid-home', HOME_GRID, false);
     $('home-more').hidden = false;
+    var nPhotos = state.files.filter(function (f) { return f.kind === 'foto'; }).length;
+    $('home-count').textContent = nPhotos > HOME_GRID ? '· prikazano ' + HOME_GRID + ' od ' + nPhotos : '· ' + nPhotos;
+    $('home-all').hidden = nPhotos <= HOME_GRID;
     renderDupes();
     renderPlan();
     setStatus('');
