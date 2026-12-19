@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spomenar: sredi fotke, videe i datoteke</title>
+<meta name="description" content="Besplatna aplikacija koja sređuje fotke, videe i datoteke. Ništa ne briše, sve radi na tvom računalu.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b5532f'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='Georgia'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Spomenar</h1>
+    <p class="lead">Sredi fotke, videe i datoteke. Aplikacija samo gleda i predlaže. <strong>Ništa ne briše, ne premješta i ne mijenja.</strong> Sve se događa na tvom računalu, ništa se ne šalje na internet.</p>
+  </header>
+
+  <section class="card">
+    <h2>1. Odaberi mapu</h2>
+    <p>Odaberi mapu s fotkama (ili cijeli disk, ili mapu Google Drivea na računalu). Preglednik će te pitati za dopuštenje samo za <em>čitanje</em>.</p>
+    <p id="nosupport" class="warn" hidden>Ovaj preglednik ne podržava odabir mape. Otvori Spomenar u Chromeu ili Edgeu na računalu.</p>
+    <button id="start" class="primary">Odaberi mapu</button>
+    <div id="progress" hidden>
+      <p id="status" role="status" aria-live="polite"></p>
+      <button id="cancel">Prekini</button>
+    </div>
+  </section>
+
+  <section id="result" hidden>
+    <div class="card">
+      <h2>2. Što sam našla u mapi "<span id="folder"></span>"</h2>
+      <div id="stats" class="stats"></div>
+      <div id="notes" class="notes"></div>
+    </div>
+
+    <div class="card">
+      <h2>3. Duplikati</h2>
+      <p class="muted">Isti sadržaj, bez obzira na ime. Od svake skupine ostaje jedna kopija (s najkraćim putem). Ništa se ne briše.</p>
+      <div id="dupes"></div>
+    </div>
+
+    <div class="card">
+      <h2>4. Prijedlog sređivanja</h2>
+      <p class="muted">Nova struktura po godini i mjesecu, s datumom snimanja u imenu. To je samo plan: originali ostaju gdje jesu.</p>
+      <div class="toolbar">
+        <button data-filter="sve" aria-pressed="true">Sve</button>
+        <button data-filter="kopiraj" aria-pressed="false">Za kopiranje</button>
+        <button data-filter="duplikat" aria-pressed="false">Duplikati</button>
+        <button id="csv" class="primary">Preuzmi plan (CSV)</button>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Akcija</th><th>Sada</th><th>Prijedlog</th><th>Napomena</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p id="count" class="muted"></p>
+      <button id="more" hidden>Prikaži još</button>
+    </div>
+  </section>
+
+  <footer>
+    <p>Spomenar je besplatan. Kôd ne šalje tvoje datoteke nikamo.</p>
+  </footer>
+</main>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+# Spomenar
+
+Besplatna web aplikacija koja pomaže srediti fotke, videe i datoteke.
+
+**Pravila koja se ne mijenjaju**
+- Aplikacija nikad ne briše, ne premješta i ne mijenja originalne datoteke.
+- Mapu otvara samo za čitanje (`showDirectoryPicker({ mode: 'read' })`).
+- Sve radi u pregledniku na računalu. Datoteke se nikamo ne šalju.
+
+## Što radi (verzija 0.1)
+1. Skenira odabranu mapu (uključujući podmape).
+2. Određuje datum snimanja: EXIF, pa datum iz imena, pa datum izmjene.
+3. Nalazi duplikate po sadržaju (SHA-256), ne po imenu. Za datoteke veće od 256 MB uspoređuje uzorak (početak, sredina, kraj) i označava ih kao "vjerojatni".
+4. Predlaže plan: `godina/godina-mjesec/datum_vrijeme_ime.ext`. Duplikati se označe i ne kopiraju.
+5. Plan se može preuzeti kao CSV.
+
+## Pokretanje
+Treba Chrome ili Edge na računalu (zbog odabira mape). Otvori `index.html` preko `https` (GitHub Pages) ili lokalno:
+
+```
+python3 -m http.server 8000
+```
+
+pa u pregledniku `http://localhost:8000`.
+
+## Testovi
+```
+node tests/core.test.js
+```
+Za testove EXIF datuma proslijedi mapu s primjerima: `node tests/core.test.js putanja/do/jpg-primjera`.
+
+## Plan
+- [ ] Kopiranje u novu, sređenu mapu (originali ostaju, mapa "Za brisanje" umjesto brisanja)
+- [ ] Spajanje na Google Drive (prijava Google računom)
+- [ ] Način rada za album: odabir fotki za tisak, PDF fotoknjiga
+- [ ] Preimenovanje po događajima
+
+## Licenca
+Još nije odabrana.
