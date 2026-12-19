@@ -109,6 +109,25 @@
     renderAll(folderName);
   }
 
+  /* Prolazi kroz glavne kutije MP4/MOV datoteke dok ne nađe 'moov', pa čita datum iz njega. */
+  async function readMoovDate(file) {
+    try {
+      var pos = 0;
+      for (var n = 0; n < 64 && pos + 16 <= file.size; n++) {
+        var hv = new DataView(await file.slice(pos, pos + 16).arrayBuffer());
+        var size = hv.getUint32(0), type = hv.getUint32(4), hdr = 8;
+        if (size === 1) { size = hv.getUint32(8) * 4294967296 + hv.getUint32(12); hdr = 16; }
+        else if (size === 0) size = file.size - pos;
+        if (size < hdr) return null;
+        if (type === 0x6D6F6F76) { // moov
+          return S.parseMoovDate(await file.slice(pos + hdr, Math.min(pos + size, pos + hdr + 65536)).arrayBuffer());
+        }
+        pos += size;
+      }
+    } catch (e) { /* nema datuma */ }
+    return null;
+  }
+
   async function scan(dirHandle, prefix) {
     for await (var entry of dirHandle.values()) {
       if (state.cancel) return;
@@ -120,8 +139,13 @@
           var file = await entry.getFile();
           var kind = S.classify(entry.name);
           var exif = null;
-          if (kind === 'foto' && /^(jpe?g)$/.test(S.extOf(entry.name))) {
+          var ext = S.extOf(entry.name);
+          if (kind === 'foto' && /^(jpe?g)$/.test(ext)) {
             exif = S.parseExifDate(await file.slice(0, 256 * 1024).arrayBuffer());
+          } else if (kind === 'foto' && ext === 'png') {
+            exif = S.parsePngDate(await file.slice(0, 256 * 1024).arrayBuffer());
+          } else if (kind === 'video' && /^(mp4|mov|m4v|3gp)$/.test(ext)) {
+            exif = await readMoovDate(file);
           }
           var picked = S.pickDate(exif, entry.name, file.lastModified);
           state.files.push({

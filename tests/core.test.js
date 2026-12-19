@@ -144,4 +144,26 @@ t('humanSize', () => {
   assert.strictEqual(S.humanSize(4005056731), '3,73 GB');
 });
 
+t('PNG tEXt Creation Time i eXIf', () => {
+  const sig = Buffer.from([0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A]);
+  const chunk = (type, body) => { const l = Buffer.alloc(4); l.writeUInt32BE(body.length); return Buffer.concat([l, Buffer.from(type), body, Buffer.alloc(4)]); };
+  const txt = chunk('tEXt', Buffer.from('Creation Time\0' + '2021-08-14T10:00:00'));
+  const png = Buffer.concat([sig, chunk('IHDR', Buffer.alloc(13)), txt, chunk('IDAT', Buffer.alloc(4))]);
+  const ab2 = png.buffer.slice(png.byteOffset, png.byteOffset + png.length);
+  const r = S.parsePngDate(ab2);
+  assert.deepStrictEqual([r.y, r.m, r.d], [2021, 8, 14]);
+  const plain = Buffer.concat([sig, chunk('IHDR', Buffer.alloc(13)), chunk('IDAT', Buffer.alloc(4))]);
+  assert.strictEqual(S.parsePngDate(plain.buffer.slice(plain.byteOffset, plain.byteOffset + plain.length)), null);
+});
+
+t('MP4/MOV mvhd datum', () => {
+  const box = (type, body) => { const h = Buffer.alloc(8); h.writeUInt32BE(body.length + 8); h.write(type, 4); return Buffer.concat([h, body]); };
+  const mk = (unix) => { const b = Buffer.alloc(100); b.writeUInt32BE(unix + 2082844800, 4); return box('mvhd', b); };
+  const toAb = (b) => b.buffer.slice(b.byteOffset, b.byteOffset + b.length);
+  const unix = Date.UTC(2022, 9, 28, 12, 0, 0) / 1000;
+  const r = S.parseMoovDate(toAb(Buffer.concat([box('free', Buffer.alloc(8)), mk(unix)])));
+  assert.deepStrictEqual([r.y, r.m, r.d], [2022, 10, 28]);
+  assert.strictEqual(S.parseMoovDate(toAb(mk(-2082844800))), null); // 0 = nepoznato
+});
+
 console.log('\n' + passed + ' testova prošlo');

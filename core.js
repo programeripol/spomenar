@@ -58,6 +58,54 @@
     return null;
   }
 
+  /* PNG: eXIf chunk (TIFF) ili tEXt "Creation Time". Prima ArrayBuffer s početka datoteke. */
+  function parsePngDate(buf) {
+    try {
+      var v = new DataView(buf);
+      if (v.byteLength < 16 || v.getUint32(0) !== 0x89504E47) return null;
+      var off = 8;
+      while (off + 12 <= v.byteLength) {
+        var len = v.getUint32(off), type = v.getUint32(off + 4);
+        var body = off + 8;
+        if (type === 0x65584966 && body + len <= v.byteLength) { // eXIf
+          var r = readTiff(v, body, body + len);
+          if (r) return r;
+        }
+        if (type === 0x74455874 && body + len <= v.byteLength) { // tEXt
+          var s = '';
+          for (var i = 0; i < len; i++) s += String.fromCharCode(v.getUint8(body + i));
+          var m = /^Creation Time\0.*?(\d{4})[-:](\d{2})[-:](\d{2})/.exec(s);
+          if (m && validDate(+m[1], +m[2], +m[3])) return { y: +m[1], m: +m[2], d: +m[3], hh: 0, mm: 0, ss: 0 };
+        }
+        if (type === 0x49444154) break; // IDAT: dalje nema metapodataka
+        off = body + len + 4;
+      }
+    } catch (e) { /* nema datuma */ }
+    return null;
+  }
+
+  /* MP4/MOV: prima sadržaj 'moov' kutije, čita mvhd creation_time (sekunde od 1.1.1904. UTC). */
+  function parseMoovDate(buf) {
+    try {
+      var v = new DataView(buf);
+      for (var o = 0; o + 8 <= v.byteLength;) {
+        var size = v.getUint32(o), type = v.getUint32(o + 4);
+        if (type === 0x6D766864) { // mvhd
+          var ver = v.getUint8(o + 8), secs;
+          if (ver === 1) secs = v.getUint32(o + 12) * 4294967296 + v.getUint32(o + 16);
+          else secs = v.getUint32(o + 12);
+          if (!secs) return null;
+          var ms = (secs - 2082844800) * 1000; // 1904 -> 1970
+          if (ms < Date.UTC(1990, 0, 1) || ms > Date.now() + 864e5) return null;
+          return dateFromMillis(ms);
+        }
+        if (size < 8) return null;
+        o += size;
+      }
+    } catch (e) { /* nema datuma */ }
+    return null;
+  }
+
   function readTiff(v, base, end) {
     var little = v.getUint16(base) === 0x4949;
     if (!little && v.getUint16(base) !== 0x4D4D) return null;
@@ -279,7 +327,7 @@
   }
 
   var api = {
-    extOf: extOf, classify: classify, isIgnored: isIgnored, parseExifDate: parseExifDate,
+    extOf: extOf, classify: classify, isIgnored: isIgnored, parseExifDate: parseExifDate, parsePngDate: parsePngDate, parseMoovDate: parseMoovDate,
     dateFromName: dateFromName, pickDate: pickDate, targetPath: targetPath, newName: newName, knownCaptureDate: knownCaptureDate,
     folderOf: folderOf, groupByFolder: groupByFolder,
     groupDuplicates: groupDuplicates, buildPlan: buildPlan, planToCsv: planToCsv, humanSize: humanSize
