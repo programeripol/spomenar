@@ -212,6 +212,28 @@
     return rows;
   }
 
+  var THUMB_OK = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+
+  function folderOf(path) {
+    var i = path.indexOf('/');
+    return i < 0 ? '' : path.slice(0, i);
+  }
+
+  /* Grupira datoteke po mapi prve razine. Datoteke u korijenu idu u "(glavna mapa)". */
+  function groupByFolder(files) {
+    var map = {};
+    files.forEach(function (f) {
+      var key = folderOf(f.path);
+      var g = map[key] = map[key] || { key: key, name: key || '(glavna mapa)', count: 0, size: 0, kinds: { foto: 0, video: 0, dokument: 0, ostalo: 0 }, thumb: null };
+      g.count++;
+      g.size += f.size;
+      g.kinds[f.kind]++;
+      if (!g.thumb && f.kind === 'foto' && THUMB_OK.indexOf(extOf(f.name)) >= 0) g.thumb = f;
+    });
+    return Object.keys(map).map(function (k) { return map[k]; })
+      .sort(function (a, b) { return b.count - a.count || (a.name < b.name ? -1 : 1); });
+  }
+
   function csvEscape(s) {
     s = String(s == null ? '' : s);
     return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -235,6 +257,7 @@
   var api = {
     extOf: extOf, classify: classify, isIgnored: isIgnored, parseExifDate: parseExifDate,
     dateFromName: dateFromName, pickDate: pickDate, targetPath: targetPath,
+    folderOf: folderOf, groupByFolder: groupByFolder,
     groupDuplicates: groupDuplicates, buildPlan: buildPlan, planToCsv: planToCsv, humanSize: humanSize
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

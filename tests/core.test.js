@@ -101,6 +101,25 @@ t('plan: duplikat se ne kopira, sudar odredišta dobiva sufiks, ništa se ne gub
   assert.ok(plan.every(r => r.action === 'kopiraj' || r.action === 'duplikat'));
 });
 
+t('grupiranje po mapi prve razine', () => {
+  const files = [
+    { path: 'a.jpg', name: 'a.jpg', size: 1, kind: 'foto' },
+    { path: 'Ljeto/b.heic', name: 'b.heic', size: 2, kind: 'foto' },
+    { path: 'Ljeto/pod/c.jpg', name: 'c.jpg', size: 3, kind: 'foto' },
+    { path: 'Ljeto/d.pdf', name: 'd.pdf', size: 4, kind: 'dokument' },
+    { path: 'Papiri/e.pdf', name: 'e.pdf', size: 5, kind: 'dokument' }
+  ];
+  const g = S.groupByFolder(files);
+  assert.strictEqual(g[0].name, 'Ljeto');
+  assert.strictEqual(g[0].count, 3);
+  assert.strictEqual(g[0].size, 9);
+  assert.strictEqual(g[0].kinds.foto, 2);
+  assert.strictEqual(g[0].thumb.name, 'c.jpg'); // heic se ne koristi kao sličica
+  assert.ok(g.some(x => x.name === '(glavna mapa)' && x.count === 1));
+  assert.strictEqual(S.folderOf('x/y/z.jpg'), 'x');
+  assert.strictEqual(S.folderOf('z.jpg'), '');
+});
+
 t('CSV: zaglavlje, navodnici i BOM', () => {
   const csv = S.planToCsv([{ action: 'kopiraj', from: 'a;b.jpg', to: 'x', note: 'n "q"', size: 1, kind: 'foto' }]);
   assert.ok(csv.charCodeAt(0) === 0xFEFF);

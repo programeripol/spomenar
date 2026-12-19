@@ -37,3 +37,8 @@ Za testove EXIF datuma proslijedi mapu s primjerima: `node tests/core.test.js pu
 
 ## Licenca
 Još nije odabrana.
+
+
+## Izgled
+
+Scrapbook stil (papir, trake, tratinčica, lavanda). Ilustracije u `img/` izrezane su iz slika koje je autorica sama izradila. Fontovi (Allura, Caveat, Nunito, SIL OFL 1.1) poslužuju se iz `fonts/`.
