@@ -142,12 +142,12 @@
     return base.length > 60 ? base.slice(0, 60) : base;
   }
 
-  /* Datum kao ddmmgggg, npr. 28102022. */
-  function dateStamp(d) { return pad(d.d) + pad(d.m) + d.y; }
+  /* Datum kao dd-mm-gggg, npr. 28-10-2022. */
+  function dateStamp(d) { return pad(d.d) + '-' + pad(d.m) + '-' + d.y; }
 
   var KIND_LABEL = { foto: 'Foto', video: 'Video', dokument: 'Dokument', ostalo: 'Datoteka' };
 
-  /* Novo ime datoteke: staro ime + datum (ddmmgggg), bez vremena. Mapa se ne mijenja. */
+  /* Novo ime datoteke: staro ime + datum (dd-mm-gggg), bez vremena. Mapa se ne mijenja. */
   function newName(entry) {
     var ext = extOf(entry.name);
     var extPart = ext ? '.' + ext : '';
@@ -194,6 +194,9 @@
     return groups;
   }
 
+  /* Datum snimanja je poznat: pročitan iz podataka kamere ili iz imena koje je dala kamera. Datum izmjene to nije. */
+  function knownCaptureDate(f) { return !!f.date && (f.dateSource === 'snimanje' || f.dateSource === 'ime'); }
+
   /* Plan: za svaku jedinstvenu datoteku prijedlog novog imena u istoj mapi; duplikati se označe i ne diraju. */
   function buildPlan(files, groups) {
     var dupOf = {};
@@ -208,9 +211,13 @@
         rows.push({ from: f.path, to: '', action: 'duplikat', note: 'isto kao ' + dupOf[f.path], size: f.size, kind: f.kind });
         return;
       }
+      if (!knownCaptureDate(f)) {
+        rows.push({ from: f.path, to: '', action: 'ostaje', note: 'nema datuma snimanja, ne diram', size: f.size, kind: f.kind });
+        return;
+      }
       var to = targetPath(f);
       if (to === f.path) {
-        rows.push({ from: f.path, to: to, action: 'ostaje', note: f.date ? 'ime već ima datum' : 'bez datuma, ime se ne mijenja', size: f.size, kind: f.kind });
+        rows.push({ from: f.path, to: to, action: 'ostaje', note: 'ime već ima datum', size: f.size, kind: f.kind });
         return;
       }
       if (used[to.toLowerCase()]) {
@@ -273,7 +280,7 @@
 
   var api = {
     extOf: extOf, classify: classify, isIgnored: isIgnored, parseExifDate: parseExifDate,
-    dateFromName: dateFromName, pickDate: pickDate, targetPath: targetPath, newName: newName,
+    dateFromName: dateFromName, pickDate: pickDate, targetPath: targetPath, newName: newName, knownCaptureDate: knownCaptureDate,
     folderOf: folderOf, groupByFolder: groupByFolder,
     groupDuplicates: groupDuplicates, buildPlan: buildPlan, planToCsv: planToCsv, humanSize: humanSize
   };

@@ -54,17 +54,17 @@ t('klasifikacija', () => {
 
 t('novo ime: staro ime + datum ddmmgggg, bez vremena, ista mapa', () => {
   const d = { y: 2022, m: 10, d: 28, hh: 19, mm: 37, ss: 38 };
-  assert.strictEqual(S.newName({ name: 'Dora_i_Nara_02.jpg', date: d, dateSource: 'snimanje' }), 'Dora_i_Nara_02_28102022.jpg');
-  assert.strictEqual(S.targetPath({ path: 'Nara/Dora_i_Nara_02.jpg', name: 'Dora_i_Nara_02.jpg', date: d, dateSource: 'snimanje' }), 'Nara/Dora_i_Nara_02_28102022.jpg');
+  assert.strictEqual(S.newName({ name: 'Dora_i_Nara_02.jpg', date: d, dateSource: 'snimanje' }), 'Dora_i_Nara_02_28-10-2022.jpg');
+  assert.strictEqual(S.targetPath({ path: 'Nara/Dora_i_Nara_02.jpg', name: 'Dora_i_Nara_02.jpg', date: d, dateSource: 'snimanje' }), 'Nara/Dora_i_Nara_02_28-10-2022.jpg');
   assert.strictEqual(S.targetPath({ path: 'a.pdf', name: 'a.pdf', date: null, dateSource: 'nepoznato' }), 'a.pdf');
-  assert.strictEqual(S.newName({ name: 'x.mp4', date: { y: 2024, m: 2, d: 6, hh: 0, mm: 0, ss: 0 }, dateSource: 'izmjena' }), 'x_06022024.mp4');
+  assert.strictEqual(S.newName({ name: 'x.mp4', date: { y: 2024, m: 2, d: 6, hh: 0, mm: 0, ss: 0 }, dateSource: 'izmjena' }), 'x_06-02-2024.mp4');
 });
 
 t('ime koje već počinje datumom se ne duplicira, a preimenovano ostaje isto', () => {
   const d = { y: 2023, m: 3, d: 26, hh: 10, mm: 46, ss: 0 };
-  assert.strictEqual(S.newName({ name: 'IMG_20230326_104600.jpg', kind: 'foto', date: d, dateSource: 'ime' }), 'Foto_26032023.jpg');
-  assert.strictEqual(S.newName({ name: '2023-03-26 izlet na more.jpg', date: d, dateSource: 'ime' }), 'izlet na more_26032023.jpg');
-  assert.strictEqual(S.newName({ name: 'Tori_32_26032023.jpg', date: d, dateSource: 'snimanje' }), 'Tori_32_26032023.jpg'); // već ima isti datum
+  assert.strictEqual(S.newName({ name: 'IMG_20230326_104600.jpg', kind: 'foto', date: d, dateSource: 'ime' }), 'Foto_26-03-2023.jpg');
+  assert.strictEqual(S.newName({ name: '2023-03-26 izlet na more.jpg', date: d, dateSource: 'ime' }), 'izlet na more_26-03-2023.jpg');
+  assert.strictEqual(S.newName({ name: 'Tori_32_26-03-2023.jpg', date: d, dateSource: 'snimanje' }), 'Tori_32_26-03-2023.jpg'); // već ima isti datum
 });
 
 t('opasni znakovi u imenu se čiste', () => {
@@ -91,17 +91,20 @@ t('plan: duplikat se ne dira, sudar imena dobiva sufiks, ostaje u istoj mapi', (
     { path: 'x/a.jpg', name: 'a.jpg', size: 5, kind: 'foto', date: d, dateSource: 'snimanje', key: 'k' },
     { path: 'x/copy/a.jpg', name: 'a.jpg', size: 5, kind: 'foto', date: d, dateSource: 'snimanje', key: 'k' },
     { path: 'z/a.jpg', name: 'a.jpg', size: 7, kind: 'foto', date: d, dateSource: 'snimanje', key: null },
-    { path: 'z/a_05052022.jpg', name: 'a_05052022.jpg', size: 9, kind: 'foto', date: d, dateSource: 'snimanje', key: null },
-    { path: 'z/b.pdf', name: 'b.pdf', size: 9, kind: 'dokument', date: null, dateSource: 'nepoznato', key: null }
+    { path: 'z/a_05-05-2022.jpg', name: 'a_05-05-2022.jpg', size: 9, kind: 'foto', date: d, dateSource: 'snimanje', key: null },
+    { path: 'z/b.pdf', name: 'b.pdf', size: 9, kind: 'dokument', date: null, dateSource: 'nepoznato', key: null },
+    { path: 'z/c.mp4', name: 'c.mp4', size: 11, kind: 'video', date: d, dateSource: 'izmjena', key: null }
   ];
   const plan = S.buildPlan(files, S.groupDuplicates(files));
-  assert.strictEqual(plan.length, 5);
+  assert.strictEqual(plan.length, 6);
   assert.strictEqual(plan.filter(r => r.action === 'duplikat').length, 1);
   const byFrom = Object.fromEntries(plan.map(r => [r.from, r]));
-  assert.strictEqual(byFrom['x/a.jpg'].to, 'x/a_05052022.jpg');
-  assert.strictEqual(byFrom['z/a.jpg'].to, 'z/a_05052022_2.jpg'); // sudar s postojećom datotekom u istoj mapi
-  assert.strictEqual(byFrom['z/a_05052022.jpg'].action, 'ostaje');
+  assert.strictEqual(byFrom['x/a.jpg'].to, 'x/a_05-05-2022.jpg');
+  assert.strictEqual(byFrom['z/a.jpg'].to, 'z/a_05-05-2022_2.jpg'); // sudar s postojećom datotekom u istoj mapi
+  assert.strictEqual(byFrom['z/a_05-05-2022.jpg'].action, 'ostaje');
   assert.strictEqual(byFrom['z/b.pdf'].action, 'ostaje');
+  assert.strictEqual(byFrom['z/c.mp4'].action, 'ostaje'); // samo datum izmjene: ne predlažem preimenovanje
+  assert.strictEqual(byFrom['z/c.mp4'].to, '');
   const targets = plan.filter(r => r.to).map(r => r.to.toLowerCase());
   assert.strictEqual(new Set(targets).size, targets.length);
   assert.ok(plan.every(r => ['preimenuj', 'ostaje', 'duplikat'].includes(r.action)));

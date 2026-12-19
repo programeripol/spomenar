@@ -200,7 +200,7 @@
     state.files.forEach(function (f) { count[f.kind]++; });
     var extras = 0, approx = false;
     state.groups.forEach(function (g) { extras += g.extras.length; if (g.approx) approx = true; });
-    var noDate = state.files.filter(function (f) { return f.dateSource === 'nepoznato'; }).length;
+    var noDate = state.files.filter(function (f) { return !S.knownCaptureDate(f); }).length;
 
     $('folder').textContent = '· ' + folderName;
     $('n-foto').textContent = count.foto + (count.video ? ' + ' + count.video + ' videa' : '');
@@ -209,7 +209,7 @@
     $('n-dupes').textContent = extras + (extras === 1 ? ' kopija' : ' kopija');
     var notes = [];
     if (approx) notes.push('Za vrlo velike datoteke (preko 256 MB) uspoređujem uzorak sadržaja, pa su ti duplikati označeni kao "vjerojatni". Prije bilo kakvog brisanja pogledaj ih sama.');
-    if (noDate) notes.push(noDate + ' datoteka nema pouzdan datum i ide u "Bez datuma".');
+    if (noDate) notes.push(noDate + ' datoteka nema datum snimanja pa im ne predlažem novo ime.');
     $('notes').innerHTML = notes.map(function (n) { return '<p>' + esc(n) + '</p>'; }).join('');
     $('summary').hidden = false;
     renderFolders();
@@ -311,7 +311,7 @@
     if (state.folder) $('folder-chip-name').textContent = 'Mapa: ' + state.folder.name;
     var shown = rows.slice(0, state.shown);
     $('rows').innerHTML = shown.map(function (r) {
-      var badge = r.source ? ' <span class="src src-' + r.source + '" title="Datum iz: ' + esc(r.source) + '">' + esc(SRC_LABEL[r.source] || '') + '</span>' : '';
+      var badge = r.source === 'ime' ? ' <span class="src src-ime" title="Datum je pročitan iz imena datoteke">datum iz imena</span>' : '';
       var napomena = r.action === 'preimenuj' ? '' : r.note;
       var novo = r.to ? r.to.slice(r.to.lastIndexOf('/') + 1) : '-';
       return '<tr class="' + r.action + '"><td>' + esc(r.action) + '</td><td>' + esc(r.from) + '</td><td>' + esc(novo) + badge + '</td><td>' + esc(napomena) + '</td></tr>';
@@ -324,7 +324,6 @@
     ['#f7d98a', '#fdf0c8'], ['#a9d3a0', '#e3f1df'], ['#c7b0ec', '#eee6fa'], ['#8cc7e8', '#def0fa'],
     ['#f5b08a', '#fde8dc'], ['#f4a3b6', '#fde0e6'], ['#8ccfdc', '#def2f5']
   ];
-  var SRC_LABEL = { snimanje: 'snimanje', izmjena: 'izmjena', ime: 'ime', nepoznato: 'bez datuma' };
   var THUMB_OK = /^(jpe?g|png|webp|gif)$/;
 
   function renderQuick() {
