@@ -142,27 +142,39 @@
     return base.length > 60 ? base.slice(0, 60) : base;
   }
 
-  function dayString(d) { return d.y + '-' + pad(d.m) + '-' + pad(d.d); }
+  /* Datum kao ddmmgggg, npr. 28102022. */
+  function dateStamp(d) { return pad(d.d) + pad(d.m) + d.y; }
 
-  /* Ciljni put za jednu datoteku (samo prijedlog, nikad izvršenje). */
-  function targetPath(entry) {
+  var KIND_LABEL = { foto: 'Foto', video: 'Video', dokument: 'Dokument', ostalo: 'Datoteka' };
+
+  /* Novo ime datoteke: staro ime + datum (ddmmgggg), bez vremena. Mapa se ne mijenja. */
+  function newName(entry) {
     var ext = extOf(entry.name);
     var extPart = ext ? '.' + ext : '';
     var base = cleanBase(entry.name);
     var d = entry.date;
-    if (!d) return 'Bez datuma/' + base + extPart;
-    var folder = d.y + '/' + d.y + '-' + pad(d.m);
-    var hasTime = entry.dateSource === 'snimanje' || (entry.dateSource === 'ime' && (d.hh || d.mm || d.ss));
-    var stamp = dayString(d) + (hasTime ? '_' + pad(d.hh) + pad(d.mm) + pad(d.ss) : '');
-    // ako ime već sadrži datum (npr. IMG_20230326_104600), ne dupliciraj ga
+    if (!d) return base + extPart;
+    var stamp = dateStamp(d);
+    // ako ime već sadrži datum na početku (npr. IMG_20230326_104600), ne dupliciraj ga
     var tail = base
       .replace(/^(?:IMG|VID|PXL|MVIMG|PANO|MOV)[-_ ]*/i, '')
       .replace(/^(?:19|20)\d{2}[-_.]?\d{2}[-_.]?\d{2}(?:[-_. T]?\d{6})?[-_. ]*/, '')
       .replace(/^[-_. ]+/, '');
     var hadDate = tail !== base && dateFromName(base) !== null;
     if (!hadDate) tail = base;
-    return folder + '/' + stamp + (tail ? '_' + tail : '') + extPart;
+    if (!tail) tail = KIND_LABEL[entry.kind] || 'Datoteka';
+    // već preimenovano: ime završava istim datumom
+    if (tail.slice(-(stamp.length + 1)) === '_' + stamp) return tail + extPart;
+    return tail + '_' + stamp + extPart;
   }
+
+  function dirOf(path) {
+    var i = (path || '').lastIndexOf('/');
+    return i < 0 ? '' : path.slice(0, i + 1);
+  }
+
+  /* Ciljni put: ista mapa, novo ime (samo prijedlog, nikad izvršenje). */
+  function targetPath(entry) { return dirOf(entry.path) + newName(entry); }
 
   /* Grupira datoteke s istim sadržajem. Svaka datoteka mora imati .key (hash ili null). */
   function groupDuplicates(files) {
@@ -182,13 +194,14 @@
     return groups;
   }
 
-  /* Plan: za svaku jedinstvenu datoteku prijedlog novog puta; duplikati se označe i ne kopiraju. */
+  /* Plan: za svaku jedinstvenu datoteku prijedlog novog imena u istoj mapi; duplikati se označe i ne diraju. */
   function buildPlan(files, groups) {
     var dupOf = {};
     groups.forEach(function (g) {
       g.extras.forEach(function (x) { dupOf[x.path] = g.keep.path; });
     });
     var used = {};
+    files.forEach(function (f) { used[f.path.toLowerCase()] = true; });
     var rows = [];
     files.slice().sort(function (a, b) { return a.path < b.path ? -1 : a.path > b.path ? 1 : 0; }).forEach(function (f) {
       if (dupOf[f.path]) {
@@ -196,19 +209,22 @@
         return;
       }
       var to = targetPath(f);
-      var lower = to.toLowerCase();
-      if (used[lower]) {
-        var i = to.lastIndexOf('.');
+      if (to === f.path) {
+        rows.push({ from: f.path, to: to, action: 'ostaje', note: f.date ? 'ime već ima datum' : 'bez datuma, ime se ne mijenja', size: f.size, kind: f.kind });
+        return;
+      }
+      if (used[to.toLowerCase()]) {
+        var cut = to.lastIndexOf('.');
+        var hasExt = cut > to.lastIndexOf('/');
         var n = 2, cand;
         do {
-          cand = (i > to.lastIndexOf('/') ? to.slice(0, i) : to) + '_' + n + (i > to.lastIndexOf('/') ? to.slice(i) : '');
+          cand = (hasExt ? to.slice(0, cut) : to) + '_' + n + (hasExt ? to.slice(cut) : '');
           n++;
         } while (used[cand.toLowerCase()]);
         to = cand;
-        lower = to.toLowerCase();
       }
-      used[lower] = true;
-      rows.push({ from: f.path, to: to, action: 'kopiraj', source: f.dateSource, note: f.dateSource === 'nepoznato' ? 'bez datuma' : 'datum: ' + f.dateSource, size: f.size, kind: f.kind });
+      used[to.toLowerCase()] = true;
+      rows.push({ from: f.path, to: to, action: 'preimenuj', source: f.dateSource, note: 'datum: ' + f.dateSource, size: f.size, kind: f.kind });
     });
     return rows;
   }
@@ -257,7 +273,7 @@
 
   var api = {
     extOf: extOf, classify: classify, isIgnored: isIgnored, parseExifDate: parseExifDate,
-    dateFromName: dateFromName, pickDate: pickDate, targetPath: targetPath,
+    dateFromName: dateFromName, pickDate: pickDate, targetPath: targetPath, newName: newName,
     folderOf: folderOf, groupByFolder: groupByFolder,
     groupDuplicates: groupDuplicates, buildPlan: buildPlan, planToCsv: planToCsv, humanSize: humanSize
   };

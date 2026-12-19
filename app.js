@@ -309,8 +309,9 @@
     var shown = rows.slice(0, state.shown);
     $('rows').innerHTML = shown.map(function (r) {
       var badge = r.source ? ' <span class="src src-' + r.source + '" title="Datum iz: ' + esc(r.source) + '">' + esc(SRC_LABEL[r.source] || '') + '</span>' : '';
-      var napomena = r.action === 'duplikat' ? r.note : '';
-      return '<tr class="' + r.action + '"><td>' + esc(r.action) + '</td><td>' + esc(r.from) + '</td><td>' + esc(r.to || '-') + badge + '</td><td>' + esc(napomena) + '</td></tr>';
+      var napomena = r.action === 'preimenuj' ? '' : r.note;
+      var novo = r.to ? r.to.slice(r.to.lastIndexOf('/') + 1) : '-';
+      return '<tr class="' + r.action + '"><td>' + esc(r.action) + '</td><td>' + esc(r.from) + '</td><td>' + esc(novo) + badge + '</td><td>' + esc(napomena) + '</td></tr>';
     }).join('');
     $('more').hidden = rows.length <= state.shown;
     $('count').textContent = state.plan.length ? 'Prikazano ' + shown.length + ' od ' + rows.length : 'Još nema plana. Odaberi mapu na početnoj stranici ili pogledaj primjer.';

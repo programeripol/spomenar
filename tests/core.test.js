@@ -52,25 +52,23 @@ t('klasifikacija', () => {
   assert.ok(S.isIgnored('Thumbs.db'));
 });
 
-t('ciljni put: snimanje ima vrijeme, izmjena nema', () => {
-  assert.strictEqual(
-    S.targetPath({ name: 'Tori Nara 32.jpg', date: { y: 2021, m: 7, d: 15, hh: 18, mm: 30, ss: 5 }, dateSource: 'snimanje' }),
-    '2021/2021-07/2021-07-15_183005_Tori Nara 32.jpg');
-  assert.strictEqual(
-    S.targetPath({ name: 'x.mp4', date: { y: 2024, m: 2, d: 6, hh: 19, mm: 32, ss: 6 }, dateSource: 'izmjena' }),
-    '2024/2024-02/2024-02-06_x.mp4');
-  assert.strictEqual(S.targetPath({ name: 'a.pdf', date: null, dateSource: 'nepoznato' }), 'Bez datuma/a.pdf');
+t('novo ime: staro ime + datum ddmmgggg, bez vremena, ista mapa', () => {
+  const d = { y: 2022, m: 10, d: 28, hh: 19, mm: 37, ss: 38 };
+  assert.strictEqual(S.newName({ name: 'Dora_i_Nara_02.jpg', date: d, dateSource: 'snimanje' }), 'Dora_i_Nara_02_28102022.jpg');
+  assert.strictEqual(S.targetPath({ path: 'Nara/Dora_i_Nara_02.jpg', name: 'Dora_i_Nara_02.jpg', date: d, dateSource: 'snimanje' }), 'Nara/Dora_i_Nara_02_28102022.jpg');
+  assert.strictEqual(S.targetPath({ path: 'a.pdf', name: 'a.pdf', date: null, dateSource: 'nepoznato' }), 'a.pdf');
+  assert.strictEqual(S.newName({ name: 'x.mp4', date: { y: 2024, m: 2, d: 6, hh: 0, mm: 0, ss: 0 }, dateSource: 'izmjena' }), 'x_06022024.mp4');
 });
 
-t('ime koje već počinje datumom se ne duplicira', () => {
+t('ime koje već počinje datumom se ne duplicira, a preimenovano ostaje isto', () => {
   const d = { y: 2023, m: 3, d: 26, hh: 10, mm: 46, ss: 0 };
-  assert.strictEqual(S.targetPath({ name: 'IMG_20230326_104600.jpg', date: d, dateSource: 'ime' }), '2023/2023-03/2023-03-26_104600.jpg');
-  assert.strictEqual(S.targetPath({ name: '2023-03-26 izlet na more.jpg', date: { y: 2023, m: 3, d: 26, hh: 0, mm: 0, ss: 0 }, dateSource: 'ime' }), '2023/2023-03/2023-03-26_izlet na more.jpg');
-  assert.strictEqual(S.targetPath({ name: 'Tori_i_Nara_32.jpg', date: d, dateSource: 'snimanje' }), '2023/2023-03/2023-03-26_104600_Tori_i_Nara_32.jpg');
+  assert.strictEqual(S.newName({ name: 'IMG_20230326_104600.jpg', kind: 'foto', date: d, dateSource: 'ime' }), 'Foto_26032023.jpg');
+  assert.strictEqual(S.newName({ name: '2023-03-26 izlet na more.jpg', date: d, dateSource: 'ime' }), 'izlet na more_26032023.jpg');
+  assert.strictEqual(S.newName({ name: 'Tori_32_26032023.jpg', date: d, dateSource: 'snimanje' }), 'Tori_32_26032023.jpg'); // već ima isti datum
 });
 
 t('opasni znakovi u imenu se čiste', () => {
-  const p = S.targetPath({ name: 'a:b*c?.jpg', date: { y: 2020, m: 1, d: 1, hh: 0, mm: 0, ss: 0 }, dateSource: 'izmjena' });
+  const p = S.targetPath({ path: 'm/a:b*c?.jpg', name: 'a:b*c?.jpg', date: { y: 2020, m: 1, d: 1, hh: 0, mm: 0, ss: 0 }, dateSource: 'izmjena' });
   assert.ok(!/[:*?]/.test(p.split('/').pop()));
 });
 
@@ -87,19 +85,27 @@ t('duplikati: ostaje kopija s najkraćim putem', () => {
   assert.strictEqual(g[0].extras.length, 1);
 });
 
-t('plan: duplikat se ne kopira, sudar odredišta dobiva sufiks, ništa se ne gubi', () => {
+t('plan: duplikat se ne dira, sudar imena dobiva sufiks, ostaje u istoj mapi', () => {
   const d = { y: 2022, m: 5, d: 5, hh: 1, mm: 2, ss: 3 };
   const files = [
     { path: 'x/a.jpg', name: 'a.jpg', size: 5, kind: 'foto', date: d, dateSource: 'snimanje', key: 'k' },
-    { path: 'y/a.jpg', name: 'a.jpg', size: 5, kind: 'foto', date: d, dateSource: 'snimanje', key: 'k' },
-    { path: 'z/a.jpg', name: 'a.jpg', size: 7, kind: 'foto', date: d, dateSource: 'snimanje', key: null }
+    { path: 'x/copy/a.jpg', name: 'a.jpg', size: 5, kind: 'foto', date: d, dateSource: 'snimanje', key: 'k' },
+    { path: 'z/a.jpg', name: 'a.jpg', size: 7, kind: 'foto', date: d, dateSource: 'snimanje', key: null },
+    { path: 'z/a_05052022.jpg', name: 'a_05052022.jpg', size: 9, kind: 'foto', date: d, dateSource: 'snimanje', key: null },
+    { path: 'z/b.pdf', name: 'b.pdf', size: 9, kind: 'dokument', date: null, dateSource: 'nepoznato', key: null }
   ];
   const plan = S.buildPlan(files, S.groupDuplicates(files));
-  assert.strictEqual(plan.length, 3);
+  assert.strictEqual(plan.length, 5);
   assert.strictEqual(plan.filter(r => r.action === 'duplikat').length, 1);
+  const byFrom = Object.fromEntries(plan.map(r => [r.from, r]));
+  assert.strictEqual(byFrom['x/a.jpg'].to, 'x/a_05052022.jpg');
+  assert.strictEqual(byFrom['z/a.jpg'].to, 'z/a_05052022_2.jpg'); // sudar s postojećom datotekom u istoj mapi
+  assert.strictEqual(byFrom['z/a_05052022.jpg'].action, 'ostaje');
+  assert.strictEqual(byFrom['z/b.pdf'].action, 'ostaje');
   const targets = plan.filter(r => r.to).map(r => r.to.toLowerCase());
   assert.strictEqual(new Set(targets).size, targets.length);
-  assert.ok(plan.every(r => r.action === 'kopiraj' || r.action === 'duplikat'));
+  assert.ok(plan.every(r => ['preimenuj', 'ostaje', 'duplikat'].includes(r.action)));
+  assert.ok(plan.every(r => !r.to || r.to.slice(0, r.to.lastIndexOf('/')) === r.from.slice(0, r.from.lastIndexOf('/')))); // mapa se ne mijenja
 });
 
 t('grupiranje po mapi prve razine', () => {
@@ -123,7 +129,7 @@ t('grupiranje po mapi prve razine', () => {
 });
 
 t('CSV: zaglavlje, navodnici i BOM', () => {
-  const csv = S.planToCsv([{ action: 'kopiraj', from: 'a;b.jpg', to: 'x', note: 'n "q"', size: 1, kind: 'foto' }]);
+  const csv = S.planToCsv([{ action: 'preimenuj', from: 'a;b.jpg', to: 'x', note: 'n "q"', size: 1, kind: 'foto' }]);
   assert.ok(csv.charCodeAt(0) === 0xFEFF);
   assert.ok(csv.includes('"a;b.jpg"'));
   assert.ok(csv.includes('"n ""q"""'));

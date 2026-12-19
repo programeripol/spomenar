@@ -11,7 +11,7 @@ Besplatna web aplikacija koja pomaže srediti fotke, videe i datoteke.
 1. Skenira odabranu mapu (uključujući podmape).
 2. Određuje datum snimanja: EXIF, pa datum iz imena, pa datum izmjene.
 3. Nalazi duplikate po sadržaju (SHA-256), ne po imenu. Za datoteke veće od 256 MB uspoređuje uzorak (početak, sredina, kraj) i označava ih kao "vjerojatni".
-4. Predlaže plan: `godina/godina-mjesec/datum_vrijeme_ime.ext`. Duplikati se označe i ne kopiraju.
+4. Predlaže plan: ista mapa, novo ime `staroime_ddmmgggg.ext` (npr. `Tori_28102022.jpg`), bez vremena. Duplikati se označe i ne diraju.
 5. Plan se može preuzeti kao CSV.
 
 ## Pokretanje
