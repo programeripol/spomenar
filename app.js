@@ -308,7 +308,9 @@
     if (state.folder) $('folder-chip-name').textContent = 'Mapa: ' + state.folder.name;
     var shown = rows.slice(0, state.shown);
     $('rows').innerHTML = shown.map(function (r) {
-      return '<tr class="' + r.action + '"><td>' + esc(r.action) + '</td><td>' + esc(r.from) + '</td><td>' + esc(r.to || '-') + '</td><td>' + esc(r.note) + '</td></tr>';
+      var badge = r.source ? ' <span class="src src-' + r.source + '" title="Datum iz: ' + esc(r.source) + '">' + esc(SRC_LABEL[r.source] || '') + '</span>' : '';
+      var napomena = r.action === 'duplikat' ? r.note : '';
+      return '<tr class="' + r.action + '"><td>' + esc(r.action) + '</td><td>' + esc(r.from) + '</td><td>' + esc(r.to || '-') + badge + '</td><td>' + esc(napomena) + '</td></tr>';
     }).join('');
     $('more').hidden = rows.length <= state.shown;
     $('count').textContent = state.plan.length ? 'Prikazano ' + shown.length + ' od ' + rows.length : 'Još nema plana. Odaberi mapu na početnoj stranici ili pogledaj primjer.';
@@ -318,6 +320,7 @@
     ['#f7d98a', '#fdf0c8'], ['#a9d3a0', '#e3f1df'], ['#c7b0ec', '#eee6fa'], ['#8cc7e8', '#def0fa'],
     ['#f5b08a', '#fde8dc'], ['#f4a3b6', '#fde0e6'], ['#8ccfdc', '#def2f5']
   ];
+  var SRC_LABEL = { snimanje: 'snimanje', izmjena: 'izmjena', ime: 'ime', nepoznato: 'bez datuma' };
   var THUMB_OK = /^(jpe?g|png|webp|gif)$/;
 
   function renderQuick() {

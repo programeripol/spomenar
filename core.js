@@ -126,10 +126,11 @@
 
   /* Redoslijed: EXIF, ime datoteke, datum izmjene. Uz datum vraća i izvor. */
   function pickDate(exif, name, lastModified) {
+    // Redoslijed: 1. snimanje (EXIF), 2. izmjena datoteke, 3. datum iz imena
     if (exif) return { date: exif, source: 'snimanje' };
+    if (lastModified) return { date: dateFromMillis(lastModified), source: 'izmjena' };
     var fromName = dateFromName(name);
     if (fromName) return { date: fromName, source: 'ime' };
-    if (lastModified) return { date: dateFromMillis(lastModified), source: 'izmjena' };
     return { date: null, source: 'nepoznato' };
   }
 
@@ -207,7 +208,7 @@
         lower = to.toLowerCase();
       }
       used[lower] = true;
-      rows.push({ from: f.path, to: to, action: 'kopiraj', note: f.dateSource === 'nepoznato' ? 'bez datuma' : 'datum: ' + f.dateSource, size: f.size, kind: f.kind });
+      rows.push({ from: f.path, to: to, action: 'kopiraj', source: f.dateSource, note: f.dateSource === 'nepoznato' ? 'bez datuma' : 'datum: ' + f.dateSource, size: f.size, kind: f.kind });
     });
     return rows;
   }

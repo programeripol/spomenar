@@ -233,3 +233,9 @@ h2.section { font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem;
   .grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
   .cell { aspect-ratio: 4 / 3; border-radius: 12px; }
 }
+
+/* Oznaka izvora datuma uz prijedlog imena */
+.src { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px; font-size: .68rem; line-height: 1.6; white-space: nowrap; vertical-align: 1px; background: #e3f1df; color: #2e6b3d; }
+.src-izmjena { background: #fff1d6; color: #8a4a1f; }
+.src-ime { background: #def0fa; color: #1f5f86; }
+.src-nepoznato { background: #fde0e6; color: #a63a30; }
