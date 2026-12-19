@@ -23,9 +23,38 @@
     <symbol id="i-folders" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
     <symbol id="i-plan" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8.5 9h7M8.5 13h7M8.5 17h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-dupes" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 3v4M16 3v4M3.5 10h17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16 5.6a3 3 0 0 1 0 5.8M18 14.4c1.8.6 2.8 2 3 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7a1 1 0 0 1 .7.3l7.6 7.6a1 1 0 0 1 0 1.4l-7.7 7.7a1 1 0 0 1-1.4 0L3.8 12.9a1 1 0 0 1-.3-.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-book" viewBox="0 0 48 40"><path d="M24 9C19 5.5 12 5 4 6v27c8-1 15 0 20 3.5C29 33 36 32 44 33V6c-8-1-15-.5-20 3z" fill="#fff" stroke="#e2604f" stroke-width="3" stroke-linejoin="round"/><path d="M24 9v27M9 13c4-.3 8 0 11 1.5M9 19c4-.3 8 0 11 1.5M28 14.5c3-1.500 7-1.800 11-1.500M28 20.500c3-1.500 7-1.800 11-1.500" fill="none" stroke="#e2604f" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 64 56"><path d="M18 40a11 11 0 0 1-1-21.900A15 15 0 0 1 45.500 16 12.500 12.500 0 0 1 46 40" fill="none" stroke="#a63a30" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 49V28M24 35l8-8 8 8" fill="none" stroke="#a63a30" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-folder-big" viewBox="0 0 64 52"><path d="M4 12a4 4 0 0 1 4-4h14l6 6h28a4 4 0 0 1 4 4v4H4z" fill="var(--f1)"/><rect x="4" y="18" width="56" height="30" rx="5" fill="var(--f2)"/></symbol>
   </defs>
 </svg>
 
+<div class="shell">
+  <header class="dhead desk">
+    <div class="brand"><svg class="book" aria-hidden="true"><use href="#i-book"/></svg><span class="brand-name">Spomenar</span></div>
+    <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Pretraži po imenu datoteke" aria-label="Pretraži po imenu datoteke" autocomplete="off"></label>
+    <button class="plus" data-act="pick" aria-label="Odaberi mapu">+</button>
+  </header>
+  <aside class="side desk">
+    <nav aria-label="Glavna navigacija">
+      <button data-go="home" aria-current="page"><svg><use href="#i-home"/></svg><span>Početna</span></button>
+      <button data-go="folders"><svg><use href="#i-folders"/></svg><span>Mape</span></button>
+      <button data-go="photos"><svg><use href="#i-image"/></svg><span>Fotografije</span></button>
+      <button data-go="plan"><svg><use href="#i-plan"/></svg><span>Plan</span></button>
+      <button data-go="dupes"><svg><use href="#i-dupes"/></svg><span>Duplikati</span></button>
+      <hr>
+      <button disabled title="Uskoro"><svg><use href="#i-people"/></svg><span>Ljudi i ljubimci</span><small>uskoro</small></button>
+      <button disabled title="Uskoro"><svg><use href="#i-calendar"/></svg><span>Vremenska crta</span><small>uskoro</small></button>
+      <button disabled title="Uskoro"><svg><use href="#i-tag"/></svg><span>Oznake</span><small>uskoro</small></button>
+    </nav>
+    <img class="st side-lav" src="img/lavanda-a.png" alt="" aria-hidden="true">
+    <img class="st side-daisy" src="img/tratincica.png" alt="" aria-hidden="true">
+  </aside>
 <div class="app">
   <header class="top">
     <h1 class="logo">Spomenar</h1>
@@ -35,6 +64,22 @@
   <main>
     <!-- POČETNA -->
     <section id="view-home" class="view">
+      <div class="dhero desk">
+        <div class="stack" aria-hidden="true">
+          <span class="pol p1"></span><span class="pol p2"></span>
+          <img class="st stack-tape" src="img/tape-roza.png" alt="">
+          <img class="st stack-lav" src="img/lavanda-b.png" alt="">
+          <img class="st stack-heart" src="img/srce-okvir.png" alt="">
+        </div>
+        <button class="drop" data-act="pick">
+          <svg aria-hidden="true"><use href="#i-cloud"/></svg>
+          <b>Odaberi mapu</b>
+          <span>Spomenar samo čita i predlaže. Originali ostaju gdje jesu.</span>
+          <img class="st drop-plane" src="img/avion.png" alt="" aria-hidden="true">
+        </button>
+        <p class="demo-link"><button data-act="demo" class="linklike">ili pogledaj primjer</button></p>
+        <p data-nosupport class="warn" hidden>Odabir mape radi u Chromeu ili Edgeu na računalu.</p>
+      </div>
       <div class="hero">
         <img class="st tape-a" src="img/tape-lila.png" alt="" aria-hidden="true">
         <img class="st daisy" src="img/tratincica.png" alt="" aria-hidden="true">
@@ -44,10 +89,10 @@
         <p>Organiziraj, sortiraj i čuvaj svoje uspomene. Aplikacija samo gleda i predlaže. <strong>Ništa ne briše, ne premješta i ne mijenja.</strong> Sve se događa na tvom računalu, ništa se ne šalje na internet.</p>
         <div class="polaroids" aria-hidden="true"><span class="pol p1"></span><span class="pol p2"></span></div>
         <div class="actions">
-          <button id="start" class="primary">Odaberi mapu</button>
-          <button id="demo" class="ghost">Pogledaj primjer</button>
+          <button data-act="pick" class="primary">Odaberi mapu</button>
+          <button data-act="demo" class="ghost">Pogledaj primjer</button>
         </div>
-        <p id="nosupport" class="warn" hidden>Odabir mape radi u Chromeu ili Edgeu na računalu. Na mobitelu možeš pogledati primjer.</p>
+        <p data-nosupport class="warn" hidden>Odabir mape radi u Chromeu ili Edgeu na računalu. Na mobitelu možeš pogledati primjer.</p>
       </div>
 
       <div id="progress" class="note" hidden>
@@ -66,13 +111,18 @@
         <div id="notes" class="notes"></div>
       </div>
 
+      <div id="home-more" class="desk" hidden>
+        <div id="quick" class="quick"></div>
+        <h2 class="section">Fotografije</h2>
+        <div id="grid-home" class="grid"></div>
+      </div>
       <div class="note today">
         <svg class="heart" aria-hidden="true"><use href="#i-heart"/></svg>
         <div>
           <p class="hand">Danas u Spomenaru</p>
           <p>Odaberi mapu s fotkama i dobit ćeš prijedlog kako ih posložiti. Originali ostaju gdje jesu.</p>
         </div>
-        <button id="plus" class="fab" aria-label="Odaberi mapu">+</button>
+        <button data-act="pick" class="fab" aria-label="Odaberi mapu">+</button>
       </div>
     </section>
 
@@ -81,6 +131,14 @@
       <h2 class="section">Mape</h2>
       <p id="folders-empty" class="muted">Još nema podataka. Odaberi mapu na početnoj stranici ili pogledaj primjer.</p>
       <ul id="folder-list" class="folder-list"></ul>
+    </section>
+
+    <!-- FOTOGRAFIJE -->
+    <section id="view-photos" class="view" hidden>
+      <h2 class="section">Fotografije <small id="photos-count"></small></h2>
+      <p id="photos-empty" class="muted">Još nema podataka. Odaberi mapu ili pogledaj primjer.</p>
+      <div id="grid-all" class="grid"></div>
+      <button id="grid-more" class="ghost" hidden>Prikaži još</button>
     </section>
 
     <!-- PLAN -->
@@ -118,6 +176,7 @@
     <button data-go="plan"><svg><use href="#i-plan"/></svg><span>Plan</span></button>
     <button data-go="dupes"><svg><use href="#i-dupes"/></svg><span>Duplikati</span></button>
   </nav>
+</div>
 </div>
 <script src="core.js"></script>
 <script src="app.js"></script>

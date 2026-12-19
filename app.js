@@ -8,6 +8,9 @@
   var FULL_HASH_LIMIT = 256 * 1024 * 1024; // iznad ovoga hashiramo uzorak (početak, sredina, kraj)
   var SAMPLE = 1024 * 1024;
   var ROWS_STEP = 300;
+  var GRID_STEP = 120;
+  var HOME_GRID = 18;
+  var gridUrls = {};
   var MAX_FOLDERS = 80;
 
   var state;
@@ -15,18 +18,26 @@
   resetState();
 
   function resetState() {
-    state = { files: [], groups: [], plan: [], folders: [], cancel: false, shown: ROWS_STEP, filter: 'sve', folder: null, demo: false };
+    state = { files: [], groups: [], plan: [], folders: [], cancel: false, shown: ROWS_STEP, filter: 'sve', folder: null, demo: false, query: '', gridShown: GRID_STEP };
   }
 
+  function setPickDisabled(v) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-act="pick"]'), function (b) { b.disabled = v; });
+  }
   if (!window.showDirectoryPicker) {
-    $('nosupport').hidden = false;
-    $('start').disabled = true;
-    $('plus').disabled = true;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-nosupport]'), function (n) { n.hidden = false; });
+    setPickDisabled(true);
   }
 
-  $('start').addEventListener('click', pick);
-  $('plus').addEventListener('click', pick);
-  $('demo').addEventListener('click', loadDemo);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-act="pick"]'), function (b) { b.addEventListener('click', pick); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-act="demo"]'), function (b) { b.addEventListener('click', loadDemo); });
+  $('q').addEventListener('input', function () {
+    state.query = $('q').value.trim().toLowerCase();
+    state.shown = ROWS_STEP;
+    renderPlan();
+    if (state.query && state.plan.length) show('plan');
+  });
+  $('grid-more').addEventListener('click', function () { state.gridShown += GRID_STEP; renderGrid('grid-all', state.gridShown, true); });
   $('cancel').addEventListener('click', function () { state.cancel = true; $('cancel').disabled = true; });
   $('csv').addEventListener('click', downloadCsv);
   $('more').addEventListener('click', function () { state.shown += ROWS_STEP; renderPlan(); });
@@ -44,7 +55,8 @@
 
   function show(view) {
     Array.prototype.forEach.call(document.querySelectorAll('.view'), function (v) { v.hidden = v.id !== 'view-' + view; });
-    Array.prototype.forEach.call(document.querySelectorAll('.tabbar button'), function (b) {
+    if (view === 'photos') renderGrid('grid-all', state.gridShown, true);
+    Array.prototype.forEach.call(document.querySelectorAll('.tabbar button, .side button[data-go]'), function (b) {
       if (b.getAttribute('data-go') === view) b.setAttribute('aria-current', 'page');
       else b.removeAttribute('aria-current');
     });
@@ -63,8 +75,7 @@
     resetState();
     $('progress').hidden = false;
     $('cancel').disabled = false;
-    $('start').disabled = true;
-    $('plus').disabled = true;
+    setPickDisabled(true);
     setStatus('Skeniram…');
     try {
       await scan(dir, '');
@@ -75,13 +86,11 @@
       setStatus(e && e.message === 'prekinuto' ? 'Prekinuto. Ništa nije promijenjeno.' : 'Greška: ' + (e && e.message ? e.message : e));
       $('cancel').hidden = true;
       setTimeout(function () { $('progress').hidden = true; $('cancel').hidden = false; }, 4000);
-      $('start').disabled = false;
-      $('plus').disabled = false;
+      setPickDisabled(false);
       return;
     }
     $('progress').hidden = true;
-    $('start').disabled = false;
-    $('plus').disabled = false;
+    setPickDisabled(false);
   }
 
   function finish(folderName) {
@@ -204,6 +213,9 @@
     $('notes').innerHTML = notes.map(function (n) { return '<p>' + esc(n) + '</p>'; }).join('');
     $('summary').hidden = false;
     renderFolders();
+    renderQuick();
+    renderGrid('grid-home', HOME_GRID, false);
+    $('home-more').hidden = false;
     renderDupes();
     renderPlan();
     setStatus('');
@@ -284,7 +296,11 @@
   }
 
   function renderPlan() {
-    var rows = state.plan.filter(function (r) { return (state.filter === 'sve' || r.action === state.filter) && inFolder(r); });
+    var q = state.query;
+    var rows = state.plan.filter(function (r) {
+      return (state.filter === 'sve' || r.action === state.filter) && inFolder(r) &&
+        (!q || (r.from + ' ' + (r.to || '')).toLowerCase().indexOf(q) >= 0);
+    });
     Array.prototype.forEach.call(document.querySelectorAll('[data-filter]'), function (b) {
       b.setAttribute('aria-pressed', b.getAttribute('data-filter') === state.filter ? 'true' : 'false');
     });
@@ -296,6 +312,61 @@
     }).join('');
     $('more').hidden = rows.length <= state.shown;
     $('count').textContent = state.plan.length ? 'Prikazano ' + shown.length + ' od ' + rows.length : 'Još nema plana. Odaberi mapu na početnoj stranici ili pogledaj primjer.';
+  }
+
+  var PALETTE = [
+    ['#f7d98a', '#fdf0c8'], ['#a9d3a0', '#e3f1df'], ['#c7b0ec', '#eee6fa'], ['#8cc7e8', '#def0fa'],
+    ['#f5b08a', '#fde8dc'], ['#f4a3b6', '#fde0e6'], ['#8ccfdc', '#def2f5']
+  ];
+  var THUMB_OK = /^(jpe?g|png|webp|gif)$/;
+
+  function renderQuick() {
+    var box = $('quick');
+    box.innerHTML = '';
+    state.folders.slice(0, 7).forEach(function (g, i) {
+      var c = PALETTE[i % PALETTE.length];
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'qf';
+      b.style.setProperty('--bg', c[1]);
+      b.style.setProperty('--f1', c[0]);
+      b.style.setProperty('--f2', c[1] === '#fdf0c8' ? '#fbe6a6' : c[0]);
+      b.innerHTML = '<svg aria-hidden="true"><use href="#i-folder-big"/></svg><b>' + esc(g.name) + '</b><small>' + esc(g.count) + ' datoteka</small>';
+      b.addEventListener('click', function () { state.folder = g; state.shown = ROWS_STEP; renderPlan(); show('plan'); });
+      box.appendChild(b);
+    });
+  }
+
+  function renderGrid(id, limit, withCount) {
+    var box = $(id);
+    (gridUrls[id] || []).forEach(function (u) { URL.revokeObjectURL(u); });
+    gridUrls[id] = [];
+    box.innerHTML = '';
+    var photos = state.files.filter(function (f) { return f.kind === 'foto'; });
+    if (withCount) {
+      $('photos-empty').hidden = photos.length > 0;
+      $('photos-count').textContent = photos.length ? '· ' + photos.length : '';
+      $('grid-more').hidden = photos.length <= limit;
+    }
+    photos.slice(0, limit).forEach(function (f, i) {
+      var fig = document.createElement('figure');
+      fig.className = 'cell th-' + (i % 4);
+      var cap = document.createElement('figcaption');
+      cap.textContent = f.name;
+      fig.appendChild(cap);
+      box.appendChild(fig);
+      if (f.handle && THUMB_OK.test(S.extOf(f.name))) {
+        f.handle.getFile().then(function (file) {
+          var url = URL.createObjectURL(file);
+          gridUrls[id].push(url);
+          var img = document.createElement('img');
+          img.alt = f.name;
+          img.decoding = 'async';
+          img.src = url;
+          fig.insertBefore(img, cap);
+        }).catch(function () {});
+      }
+    });
   }
 
   function downloadCsv() {
