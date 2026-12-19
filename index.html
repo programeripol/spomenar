@@ -180,6 +180,16 @@
   </nav>
 </div>
 </div>
+<div id="lb" class="lb" role="dialog" aria-modal="true" aria-label="Pregled fotografije" hidden>
+  <button class="lb-close" aria-label="Zatvori pregled">&times;</button>
+  <button class="lb-nav lb-prev" aria-label="Prethodna fotografija">&#8249;</button>
+  <figure class="lb-stage">
+    <img id="lb-img" alt="" hidden>
+    <div id="lb-fallback" class="lb-fallback" hidden></div>
+    <figcaption id="lb-cap"></figcaption>
+  </figure>
+  <button class="lb-nav lb-next" aria-label="Sljedeća fotografija">&#8250;</button>
+</div>
 <script src="core.js"></script>
 <script src="app.js"></script>
 </body>

@@ -241,3 +241,24 @@ h2.section { font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem;
 .src-nepoznato { background: #fde0e6; color: #a63a30; }
 
 .all-link { text-align: center; margin: 14px 0 4px; }
+
+/* Pregled fotografije */
+.cell { cursor: zoom-in; }
+.cell:focus-visible { outline: 3px solid #1b6ec2; outline-offset: 2px; }
+.lb { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 12px; background: rgba(24, 17, 26, .97); }
+.lb[hidden] { display: none; }
+.lb-stage { margin: 0; min-width: 0; display: grid; justify-items: center; gap: 10px; }
+.lb-stage img { max-width: 100%; max-height: calc(100vh - 110px); max-height: calc(100dvh - 110px); object-fit: contain; border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,.5); background: #000; }
+.lb-fallback { color: #fff; background: rgba(255,255,255,.1); border-radius: 12px; padding: 40px 24px; text-align: center; max-width: 420px; }
+.lb figcaption { color: #f3e9e4; font-size: .9rem; text-align: center; word-break: break-all; }
+.lb button { border: 0; border-radius: 50%; background: rgba(255,255,255,.16); color: #fff; width: 52px; height: 52px; padding: 0; font-size: 2.2rem; line-height: 1; display: grid; place-items: center; }
+.lb button:hover:not(:disabled) { background: rgba(255,255,255,.3); }
+.lb button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.lb-close { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; font-size: 2rem; }
+@media (max-width: 600px) {
+  .lb { grid-template-columns: minmax(0, 1fr); align-content: center; }
+  .lb-stage img { max-height: calc(100dvh - 190px); }
+  .lb-nav { position: absolute; bottom: 20px; width: 56px; height: 56px; }
+  .lb-prev { left: 24px; }
+  .lb-next { right: 24px; }
+}

@@ -361,6 +361,11 @@
       var cap = document.createElement('figcaption');
       cap.textContent = f.name;
       fig.appendChild(cap);
+      fig.tabIndex = 0;
+      fig.setAttribute('role', 'button');
+      fig.setAttribute('aria-label', 'Otvori ' + f.name);
+      fig.addEventListener('click', function () { openLb(i, fig); });
+      fig.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLb(i, fig); } });
       box.appendChild(fig);
       if (f.handle && THUMB_OK.test(S.extOf(f.name))) {
         f.handle.getFile().then(function (file) {
@@ -375,6 +380,84 @@
       }
     });
   }
+
+  /* Pregled fotografije preko cijelog ekrana s listanjem */
+  var lb = { i: -1, url: null, opener: null, token: 0 };
+  var lbEl = $('lb'), lbImg = $('lb-img'), lbFall = $('lb-fallback'), lbCap = $('lb-cap');
+
+  function photoList() { return state.files.filter(function (f) { return f.kind === 'foto'; }); }
+
+  function openLb(i, opener) {
+    lb.opener = opener || null;
+    lbEl.hidden = false;
+    document.body.style.overflow = 'hidden';
+    showLb(i);
+    lbEl.querySelector('.lb-close').focus();
+  }
+
+  function closeLb() {
+    lbEl.hidden = true;
+    document.body.style.overflow = '';
+    lb.token++;
+    if (lb.url) { URL.revokeObjectURL(lb.url); lb.url = null; }
+    lbImg.removeAttribute('src');
+    if (lb.opener && document.contains(lb.opener)) lb.opener.focus();
+  }
+
+  function showLb(i) {
+    var photos = photoList();
+    var n = photos.length;
+    if (!n) { closeLb(); return; }
+    lb.i = ((i % n) + n) % n;
+    var f = photos[lb.i];
+    var my = ++lb.token;
+    lbCap.textContent = f.path + '  ·  ' + (lb.i + 1) + ' / ' + n;
+    lbImg.hidden = true;
+    lbFall.hidden = true;
+    if (lb.url) { URL.revokeObjectURL(lb.url); lb.url = null; }
+    if (f.handle && THUMB_OK.test(S.extOf(f.name))) {
+      f.handle.getFile().then(function (file) {
+        if (my !== lb.token) return;
+        lb.url = URL.createObjectURL(file);
+        lbImg.alt = f.name;
+        lbImg.src = lb.url;
+        lbImg.hidden = false;
+      }).catch(function () {
+        if (my !== lb.token) return;
+        lbFall.textContent = 'Ne mogu otvoriti ovu datoteku.';
+        lbFall.hidden = false;
+      });
+    } else {
+      lbFall.textContent = f.handle ? 'Pregled nije dostupan za format .' + S.extOf(f.name) + ' u pregledniku.' : f.name + ' (primjer, nema prave slike)';
+      lbFall.hidden = false;
+    }
+  }
+
+  lbEl.querySelector('.lb-close').addEventListener('click', closeLb);
+  lbEl.querySelector('.lb-prev').addEventListener('click', function () { showLb(lb.i - 1); });
+  lbEl.querySelector('.lb-next').addEventListener('click', function () { showLb(lb.i + 1); });
+  lbEl.addEventListener('click', function (e) { if (e.target === lbEl || e.target.classList.contains('lb-stage')) closeLb(); });
+  document.addEventListener('keydown', function (e) {
+    if (lbEl.hidden) return;
+    if (e.key === 'Escape') closeLb();
+    else if (e.key === 'ArrowLeft') showLb(lb.i - 1);
+    else if (e.key === 'ArrowRight') showLb(lb.i + 1);
+    else if (e.key === 'Tab') {
+      var btns = Array.prototype.slice.call(lbEl.querySelectorAll('button'));
+      var idx = btns.indexOf(document.activeElement);
+      var next = e.shiftKey ? (idx <= 0 ? btns.length - 1 : idx - 1) : (idx === btns.length - 1 ? 0 : idx + 1);
+      e.preventDefault();
+      btns[next].focus();
+    }
+  });
+  var touchX = null;
+  lbEl.addEventListener('touchstart', function (e) { touchX = e.changedTouches[0].clientX; }, { passive: true });
+  lbEl.addEventListener('touchend', function (e) {
+    if (touchX === null) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(dx) > 50) showLb(lb.i + (dx < 0 ? 1 : -1));
+  }, { passive: true });
 
   function downloadCsv() {
     if (!state.plan.length) return;
