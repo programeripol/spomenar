@@ -39,7 +39,7 @@ t('redoslijed izvora datuma', () => {
   assert.strictEqual(S.pickDate(ex, 'IMG_20230326.jpg', 0).source, 'snimanje');
   assert.strictEqual(S.pickDate(null, 'IMG_20230326.jpg', 0).source, 'ime');
   assert.strictEqual(S.pickDate(null, 'x.jpg', Date.UTC(2022, 5, 5, 12)).source, 'izmjena');
-  assert.strictEqual(S.pickDate(null, 'IMG_20230326.jpg', Date.UTC(2022, 5, 5, 12)).source, 'izmjena'); // izmjena ima prednost pred imenom
+  assert.strictEqual(S.pickDate(null, 'IMG_20230326.jpg', Date.UTC(2022, 5, 5, 12)).source, 'ime'); // datum iz imena ima prednost pred izmjenom
   assert.strictEqual(S.pickDate(null, 'x.jpg', 0).source, 'nepoznato');
 });
 

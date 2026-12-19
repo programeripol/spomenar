@@ -262,3 +262,19 @@ h2.section { font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem;
   .lb-prev { left: 24px; }
   .lb-next { right: 24px; }
 }
+
+/* Označavanje i preimenovanje */
+.c-sel { width: 38px; text-align: center; }
+input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--purple); }
+.nm { font: inherit; padding: 4px 8px; border: 1.5px solid var(--line); border-radius: 8px; min-width: 12ch; width: min(28ch, 100%); }
+.nm:focus { outline: 0; border-color: var(--purple); box-shadow: 0 0 0 3px rgba(226, 96, 79, .18); }
+.ext { color: var(--muted); }
+.edit, .unedit { font-size: .8rem; color: var(--purple-dark); margin-left: 6px; }
+.applybar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 12px; }
+.applybar .muted { flex: 1 1 220px; }
+.cf { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(24, 17, 26, .6); }
+.cf[hidden] { display: none; }
+.cf-box { background: #fffdf9; border-radius: 20px; padding: 22px 22px 18px; max-width: 520px; width: 100%; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+.cf-box h2 { margin: 0 0 8px; font-family: Georgia, "Times New Roman", serif; font-size: 1.3rem; }
+.cf-box ul { padding-left: 18px; margin: 10px 0; word-break: break-word; }
+.cf-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }

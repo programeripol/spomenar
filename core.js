@@ -126,11 +126,11 @@
 
   /* Redoslijed: EXIF, ime datoteke, datum izmjene. Uz datum vraća i izvor. */
   function pickDate(exif, name, lastModified) {
-    // Redoslijed: 1. snimanje (EXIF), 2. izmjena datoteke, 3. datum iz imena
+    // Redoslijed: 1. snimanje (EXIF), 2. datum iz imena koje je dala kamera, 3. izmjena datoteke (nije datum snimanja)
     if (exif) return { date: exif, source: 'snimanje' };
-    if (lastModified) return { date: dateFromMillis(lastModified), source: 'izmjena' };
     var fromName = dateFromName(name);
     if (fromName) return { date: fromName, source: 'ime' };
+    if (lastModified) return { date: dateFromMillis(lastModified), source: 'izmjena' };
     return { date: null, source: 'nepoznato' };
   }
 

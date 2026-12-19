@@ -18,7 +18,7 @@
   resetState();
 
   function resetState() {
-    state = { files: [], groups: [], plan: [], folders: [], cancel: false, shown: ROWS_STEP, filter: 'sve', folder: null, demo: false, query: '', gridShown: GRID_STEP };
+    state = { files: [], groups: [], plan: [], folders: [], cancel: false, shown: ROWS_STEP, filter: 'sve', folder: null, demo: false, query: '', gridShown: GRID_STEP, root: null, rootName: '', sel: {}, edits: {}, editing: null, byPath: {}, planBy: {}, viewRows: [], filteredRows: [], lastBatch: null };
   }
 
   function setPickDisabled(v) {
@@ -73,6 +73,11 @@
       return; // odustala
     }
     resetState();
+    state.root = dir;
+    state.rootName = dir.name;
+    $('apply-msg').textContent = '';
+    $('undo').hidden = true;
+    $('log').hidden = true;
     $('progress').hidden = false;
     $('cancel').disabled = false;
     setPickDisabled(true);
@@ -97,6 +102,10 @@
     state.groups = S.groupDuplicates(state.files);
     state.plan = S.buildPlan(state.files, state.groups);
     state.folders = S.groupByFolder(state.files, folderName);
+    state.byPath = {};
+    state.files.forEach(function (f) { state.byPath[f.path] = f; });
+    state.planBy = {};
+    state.plan.forEach(function (r) { state.planBy[r.from] = r; });
     renderAll(folderName);
   }
 
@@ -117,7 +126,7 @@
           var picked = S.pickDate(exif, entry.name, file.lastModified);
           state.files.push({
             path: path, name: entry.name, size: file.size, kind: kind,
-            date: picked.date, dateSource: picked.source, handle: entry, key: null, approx: false
+            date: picked.date, dateSource: picked.source, handle: entry, parent: dirHandle, key: null, approx: false
           });
         } catch (e) {
           // datoteku koju ne možemo pročitati samo preskočimo
@@ -298,27 +307,224 @@
     return S.folderOf(row.from) === state.folder.key;
   }
 
+  function dirOf(p) { var i = p.lastIndexOf('/'); return i < 0 ? '' : p.slice(0, i + 1); }
+  function baseOf(p) { return p.slice(p.lastIndexOf('/') + 1); }
+
+  /* Ciljni put za redak: ručno upisano ime ima prednost pred prijedlogom. */
+  function effToPath(path) {
+    var r = state.planBy[path];
+    if (!r || r.action === 'duplikat') return '';
+    if (state.edits[path]) return dirOf(path) + state.edits[path];
+    return r.action === 'preimenuj' ? r.to : '';
+  }
+
+  function selectedPaths() {
+    return Object.keys(state.sel).filter(function (p) { return state.sel[p] && effToPath(p) && effToPath(p) !== p; });
+  }
+
+  function updateApply() {
+    var n = selectedPaths().length;
+    var b = $('apply');
+    b.textContent = 'Preimenuj označene (' + n + ')';
+    b.disabled = n === 0;
+    if (state.demo) $('apply-msg').textContent = n ? 'U primjeru se ništa ne preimenuje. Odaberi svoju mapu.' : '';
+  }
+
   function renderPlan() {
     var q = state.query;
     var rows = state.plan.filter(function (r) {
       return (state.filter === 'sve' || r.action === state.filter) && inFolder(r) &&
         (!q || (r.from + ' ' + (r.to || '')).toLowerCase().indexOf(q) >= 0);
     });
+    state.filteredRows = rows;
     Array.prototype.forEach.call(document.querySelectorAll('[data-filter]'), function (b) {
       b.setAttribute('aria-pressed', b.getAttribute('data-filter') === state.filter ? 'true' : 'false');
     });
     $('folder-chip').hidden = !state.folder;
     if (state.folder) $('folder-chip-name').textContent = 'Mapa: ' + state.folder.name;
     var shown = rows.slice(0, state.shown);
-    $('rows').innerHTML = shown.map(function (r) {
-      var badge = r.source === 'ime' ? ' <span class="src src-ime" title="Datum je pročitan iz imena datoteke">datum iz imena</span>' : '';
-      var napomena = r.action === 'preimenuj' ? '' : r.note;
-      var novo = r.to ? r.to.slice(r.to.lastIndexOf('/') + 1) : '-';
-      return '<tr class="' + r.action + '"><td>' + esc(r.action) + '</td><td>' + esc(r.from) + '</td><td>' + esc(novo) + badge + '</td><td>' + esc(napomena) + '</td></tr>';
+    state.viewRows = shown;
+    $('rows').innerHTML = shown.map(function (r, i) {
+      var to = effToPath(r.from);
+      var edited = !!state.edits[r.from];
+      var fileName = baseOf(r.from);
+      var ext = S.extOf(fileName);
+      var extPart = ext ? '.' + ext : '';
+      var cellSel = to ? '<input type="checkbox" class="sel" data-i="' + i + '"' + (state.sel[r.from] ? ' checked' : '') + ' aria-label="Označi za preimenovanje: ' + esc(fileName) + '">' : '';
+      var cellNew;
+      if (state.editing === r.from) {
+        var cur = to ? baseOf(to) : fileName;
+        var curBase = extPart && cur.slice(-extPart.length).toLowerCase() === extPart.toLowerCase() ? cur.slice(0, -extPart.length) : cur;
+        cellNew = '<input class="nm" data-i="' + i + '" value="' + esc(curBase) + '" aria-label="Novo ime bez nastavka" maxlength="150"><span class="ext">' + esc(extPart) + '</span> ' +
+          '<button class="save small" data-i="' + i + '">Spremi</button> <button class="cancel small ghost" data-i="' + i + '">Odustani</button>';
+      } else {
+        var badge = !edited && r.source === 'ime' ? ' <span class="src src-ime" title="Datum je pročitan iz imena datoteke">datum iz imena</span>' : '';
+        var label = to ? esc(baseOf(to)) : '-';
+        var btn = '';
+        if (r.action !== 'duplikat') btn = ' <button class="edit linklike" data-i="' + i + '">' + (to ? 'uredi ime' : 'upiši ime') + '</button>';
+        if (edited) btn += ' <button class="unedit linklike" data-i="' + i + '" title="Vrati prijedlog">vrati</button>';
+        cellNew = label + (edited ? ' <span class="src src-izmjena">ručno</span>' : '') + badge + btn;
+      }
+      var napomena = r.action === 'preimenuj' || edited ? '' : r.note;
+      var action = edited ? 'preimenuj' : r.action;
+      return '<tr class="' + r.action + '"><td class="c-sel">' + cellSel + '</td><td>' + esc(action) + '</td><td>' + esc(r.from) + '</td><td>' + cellNew + '</td><td>' + esc(napomena) + '</td></tr>';
     }).join('');
     $('more').hidden = rows.length <= state.shown;
     $('count').textContent = state.plan.length ? 'Prikazano ' + shown.length + ' od ' + rows.length : 'Još nema plana. Odaberi mapu na početnoj stranici ili pogledaj primjer.';
+    var allSel = rows.length && rows.filter(function (r) { return effToPath(r.from); }).every(function (r) { return state.sel[r.from]; }) && rows.some(function (r) { return effToPath(r.from); });
+    $('sel-all').checked = !!allSel;
+    updateApply();
+    if (state.editing) { var inp = $('rows').querySelector('input.nm'); if (inp) { inp.focus(); inp.select(); } }
   }
+
+  function saveEdit(i) {
+    var r = state.viewRows[i];
+    if (!r) return;
+    var inp = $('rows').querySelector('input.nm[data-i="' + i + '"]');
+    var nm = (inp ? inp.value : '').trim();
+    var fileName = baseOf(r.from);
+    var ext = S.extOf(fileName);
+    var msg = '';
+    if (!nm) msg = 'Ime ne smije biti prazno.';
+    else if (/[\\/:*?"<>|\u0000-\u001f]/.test(nm)) msg = 'Ime ne smije sadržavati znakove \\ / : * ? " < > |';
+    else if (nm === '.' || nm === '..') msg = 'To ime nije dopušteno.';
+    if (msg) { $('apply-msg').textContent = msg; return; }
+    $('apply-msg').textContent = '';
+    state.edits[r.from] = nm + (ext ? '.' + ext : '');
+    state.sel[r.from] = true;
+    state.editing = null;
+    renderPlan();
+  }
+
+  $('rows').addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t.classList.contains('sel')) return;
+    var r = state.viewRows[+t.getAttribute('data-i')];
+    if (r) state.sel[r.from] = t.checked;
+    renderPlan();
+  });
+  $('rows').addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('button') : null;
+    if (!t) return;
+    var i = +t.getAttribute('data-i');
+    var r = state.viewRows[i];
+    if (!r) return;
+    if (t.classList.contains('edit')) { state.editing = r.from; renderPlan(); }
+    else if (t.classList.contains('save')) saveEdit(i);
+    else if (t.classList.contains('cancel')) { state.editing = null; renderPlan(); }
+    else if (t.classList.contains('unedit')) { delete state.edits[r.from]; delete state.sel[r.from]; renderPlan(); }
+  });
+  $('rows').addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (!t.classList || !t.classList.contains('nm')) return;
+    if (e.key === 'Enter') { e.preventDefault(); saveEdit(+t.getAttribute('data-i')); }
+    else if (e.key === 'Escape') { state.editing = null; renderPlan(); }
+  });
+  $('sel-all').addEventListener('change', function () {
+    var on = $('sel-all').checked;
+    state.filteredRows.forEach(function (r) { if (effToPath(r.from)) state.sel[r.from] = on; });
+    renderPlan();
+  });
+
+  /* Preimenovanje na mjestu. Koristi samo move(); ništa se nikad ne briše. */
+  var cf = $('confirm');
+  $('apply').addEventListener('click', function () {
+    var paths = selectedPaths();
+    if (!paths.length || state.demo) return;
+    $('cf-n').textContent = paths.length;
+    var list = $('cf-list');
+    list.innerHTML = paths.slice(0, 5).map(function (p) { return '<li>' + esc(baseOf(p)) + ' <span aria-hidden="true">→</span> <strong>' + esc(baseOf(effToPath(p))) + '</strong></li>'; }).join('') +
+      (paths.length > 5 ? '<li class="muted">…i još ' + (paths.length - 5) + '</li>' : '');
+    cf.hidden = false;
+    $('cf-go').focus();
+  });
+  $('cf-cancel').addEventListener('click', function () { cf.hidden = true; });
+  document.addEventListener('keydown', function (e) { if (!cf.hidden && e.key === 'Escape') cf.hidden = true; });
+
+  async function nameFree(parent, name) {
+    try { await parent.getFileHandle(name); return false; }
+    catch (e) { if (e && e.name === 'NotFoundError') { try { await parent.getDirectoryHandle(name); return false; } catch (e2) { return !!(e2 && e2.name === 'NotFoundError'); } } return false; }
+  }
+
+  async function ensureWrite() {
+    if (!state.root || !state.root.requestPermission) return false;
+    try { return (await state.root.requestPermission({ mode: 'readwrite' })) === 'granted'; } catch (e) { return false; }
+  }
+
+  $('cf-go').addEventListener('click', async function () {
+    var paths = selectedPaths();
+    cf.hidden = true;
+    if (!paths.length) return;
+    var msg = $('apply-msg');
+    var first = state.byPath[paths[0]];
+    if (!first || typeof first.handle.move !== 'function') { msg.textContent = 'Tvoj preglednik ne podržava preimenovanje na mjestu. Probaj noviji Chrome ili Edge na računalu.'; return; }
+    msg.textContent = 'Čekam dopuštenje za pisanje u mapu…';
+    if (!(await ensureWrite())) { msg.textContent = 'Dopuštenje za pisanje nije odobreno, pa se ništa nije promijenilo.'; return; }
+    var ok = [], skipped = [];
+    for (var i = 0; i < paths.length; i++) {
+      var f = state.byPath[paths[i]];
+      var neu = baseOf(effToPath(paths[i]));
+      msg.textContent = 'Preimenujem… ' + (i + 1) + ' od ' + paths.length;
+      try {
+        if (!(await nameFree(f.parent, neu))) { skipped.push(f.name + ' (ime ' + neu + ' već postoji)'); continue; }
+        var old = f.name;
+        await f.handle.move(neu);
+        ok.push({ f: f, old: old, neu: neu, oldPath: f.path });
+      } catch (e) {
+        skipped.push(f.name + ' (' + ((e && e.name) || 'greška') + ')');
+      }
+    }
+    ok.forEach(function (c) {
+      delete state.sel[c.oldPath];
+      delete state.edits[c.oldPath];
+      c.f.name = c.neu;
+      c.f.path = dirOf(c.oldPath) + c.neu;
+    });
+    state.lastBatch = ok.length ? ok : state.lastBatch;
+    state.editing = null;
+    finish(state.rootName);
+    show('plan');
+    msg.textContent = 'Preimenovano ' + ok.length + ' od ' + paths.length + '.' + (skipped.length ? ' Preskočeno ' + skipped.length + ': ' + skipped.slice(0, 3).join('; ') + (skipped.length > 3 ? '…' : '') : '');
+    $('undo').hidden = !(state.lastBatch && state.lastBatch.length);
+    $('log').hidden = $('undo').hidden;
+  });
+
+  $('undo').addEventListener('click', async function () {
+    var batch = state.lastBatch;
+    if (!batch || !batch.length) return;
+    var msg = $('apply-msg');
+    if (!(await ensureWrite())) { msg.textContent = 'Dopuštenje za pisanje nije odobreno, pa se ništa nije promijenilo.'; return; }
+    var back = 0, skipped = 0;
+    for (var i = batch.length - 1; i >= 0; i--) {
+      var c = batch[i];
+      try {
+        if (!(await nameFree(c.f.parent, c.old))) { skipped++; continue; }
+        await c.f.handle.move(c.old);
+        c.f.name = c.old;
+        c.f.path = c.oldPath;
+        back++;
+      } catch (e) { skipped++; }
+    }
+    state.lastBatch = null;
+    $('undo').hidden = true;
+    $('log').hidden = true;
+    finish(state.rootName);
+    show('plan');
+    msg.textContent = 'Vraćeno ' + back + ' imena' + (skipped ? ', preskočeno ' + skipped : '') + '.';
+  });
+
+  $('log').addEventListener('click', function () {
+    var rows = (state.lastBatch || []).map(function (c) { return { from: c.oldPath, to: dirOf(c.oldPath) + c.neu, action: 'preimenovano', note: '', size: c.f.size, kind: c.f.kind }; });
+    if (!rows.length) return;
+    var blob = new Blob([S.planToCsv(rows)], { type: 'text/csv;charset=utf-8' });
+    var link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'spomenar-preimenovano.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+  });
 
   var PALETTE = [
     ['#f7d98a', '#fdf0c8'], ['#a9d3a0', '#e3f1df'], ['#c7b0ec', '#eee6fa'], ['#8cc7e8', '#def0fa'],

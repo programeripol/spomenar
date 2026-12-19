@@ -153,10 +153,16 @@
         <button data-filter="duplikat" aria-pressed="false">Duplikati</button>
         <button id="csv" class="primary">Preuzmi plan (CSV)</button>
       </div>
+      <div class="applybar">
+        <button id="apply" class="primary" disabled>Preimenuj označene (0)</button>
+        <button id="undo" class="ghost" hidden>Poništi zadnje preimenovanje</button>
+        <button id="log" class="ghost" hidden>Preuzmi popis promjena</button>
+        <span id="apply-msg" class="muted" role="status" aria-live="polite"></span>
+      </div>
       <p id="folder-chip" class="chip" hidden><span id="folder-chip-name"></span> <button id="folder-clear" class="ghost small" aria-label="Makni filter mape">×</button></p>
       <div class="tablewrap">
         <table>
-          <thead><tr><th>Akcija</th><th>Sada</th><th>Prijedlog</th><th>Napomena</th></tr></thead>
+          <thead><tr><th class="c-sel"><input type="checkbox" id="sel-all" aria-label="Označi sve u prikazu"></th><th>Akcija</th><th>Sada</th><th>Prijedlog</th><th>Napomena</th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
@@ -180,6 +186,14 @@
     <button data-go="dupes"><svg><use href="#i-dupes"/></svg><span>Duplikati</span></button>
   </nav>
 </div>
+</div>
+<div id="confirm" class="cf" role="dialog" aria-modal="true" aria-labelledby="cf-title" hidden>
+  <div class="cf-box">
+    <h2 id="cf-title">Preimenovati <span id="cf-n">0</span> datoteka?</h2>
+    <p>Ovo mijenja imena <strong>originalnih datoteka</strong> u tvojoj mapi. Ništa se ne briše, a zadnje preimenovanje možeš poništiti. Preglednik će tražiti dopuštenje za pisanje u mapu.</p>
+    <ul id="cf-list"></ul>
+    <div class="cf-actions"><button id="cf-go" class="primary">Preimenuj</button><button id="cf-cancel" class="ghost">Odustani</button></div>
+  </div>
 </div>
 <div id="lb" class="lb" role="dialog" aria-modal="true" aria-label="Pregled fotografije" hidden>
   <button class="lb-close" aria-label="Zatvori pregled">&times;</button>
