@@ -641,6 +641,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 .hact .ibtn img { transition: none !important; }
 .hact .ibtn:hover img.n, .hact .ibtn:active img.n { transform: none !important; }
 .hact .ibtn:active { translate: none; }
-.hact .ibtn img.n, .hact .ibtn img.h { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: 0; inset: auto; translate: -50% -50%; }
+.hact .ibtn img.n, .hact .ibtn img.h { position: absolute; inset: 0; width: 50px; height: 50px; margin: auto; translate: none; }
 .hact .ibtn img.h { transform: none; }
 #bell img.h { transform: translate(-4px, 0) scale(.9) !important; }
