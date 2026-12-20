@@ -663,8 +663,31 @@
       b.style.setProperty('--f2', c[1] === '#fdf0c8' ? '#fbe6a6' : c[0]);
       b.innerHTML = '<svg aria-hidden="true"><use href="#i-folder-big"/></svg><b>' + esc(g.name) + '</b><small>' + esc(g.count) + ' datoteka</small>';
       b.addEventListener('click', function () { state.folder = g; state.shown = ROWS_STEP; renderPlan(); show('plan'); });
-      box.appendChild(b);
+      var w = document.createElement('div');
+      w.className = 'qw';
+      w.appendChild(b);
+      var x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'qx';
+      x.textContent = '×';
+      x.title = 'Ne želim srediti ovu mapu (ništa se ne briše s diska)';
+      x.setAttribute('aria-label', 'Makni mapu ' + g.name + ' iz Spomenara, ništa se ne briše s diska');
+      x.addEventListener('click', function () { removeFolder(g); });
+      w.appendChild(x);
+      box.appendChild(w);
     });
+  }
+
+  /* Miče mapu samo iz Spomenara (ne dira ništa na disku). */
+  function removeFolder(g) {
+    state.files = state.files.filter(function (f) { return S.folderOf(f.path) !== g.key; });
+    state.sel = {}; state.edits = {}; state.editing = null; state.folder = null;
+    if (!state.files.length) { location.reload(); return; }
+    if (state.roots.length > 1) {
+      state.roots = state.roots.filter(function (r) { return state.files.some(function (f) { return f.path.indexOf(r.name + '/') === 0; }); });
+      state.rootName = state.roots.map(function (r) { return r.name; }).join(', ');
+    }
+    finish(state.rootName);
   }
 
   function renderGrid(id, limit, withCount) {

@@ -284,3 +284,9 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--purple);
 .stack .pol.has-img::before { background: var(--img) center / cover no-repeat; }
 
 body.dragging .drop { background: #ffe1d9; border-color: #e2604f; }
+
+.qw { position: relative; flex: 0 0 116px; scroll-snap-align: start; min-width: 0; }
+.qw .qf { width: 100%; }
+.qx { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.85); color: var(--ink); font-size: 1.1rem; line-height: 1; display: grid; place-items: center; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.qx:hover { background: #fff; color: #b3382b; }
+@media (min-width: 960px) { .qw { flex: none; } }
