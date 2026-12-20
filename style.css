@@ -705,3 +705,9 @@ select { -webkit-appearance: none; appearance: none; padding-right: 46px !import
 .kindbar .chip-b[aria-pressed="true"] { background: var(--purple); color: #fff; }
 .kindbar { position: relative; z-index: 3; margin-top: 34px; }
 @media (max-width: 899px) { .kindbar { margin-top: 18px; } }
+
+/* Video: uvijek play gumb na sredini, sa sličicom ili bez nje; bez ikone filma */
+.pt .play, .tl-th .play, .tl-cell .play { right: auto; bottom: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); padding-left: 2px; }
+.tl-th, .tl-cell { position: relative; }
+.pt .play { width: 26px; height: 26px; }
+.play { border: 2px solid rgba(255, 255, 255, .9); box-shadow: 0 1px 6px rgba(0, 0, 0, .35); box-sizing: border-box; }

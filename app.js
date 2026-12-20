@@ -388,7 +388,7 @@
       img.src = url;
       var ic = el.querySelector('.cell-ic, .pt-ic');
       if (ic) ic.remove();
-      if (el.classList.contains('dph')) el.textContent = '';
+      if (el.classList.contains('dph')) { var keepPl = el.querySelector('.play'); el.textContent = ''; if (keepPl) el.appendChild(keepPl); }
       el.insertBefore(img, el.firstChild);
       if (f.kind === 'video' && !el.querySelector('.play')) { var pl = document.createElement('span'); pl.className = 'play'; pl.setAttribute('aria-hidden', 'true'); pl.textContent = '▶'; el.appendChild(pl); }
     });
@@ -712,7 +712,7 @@
         card.className = 'dc';
         var ph = document.createElement('div');
         ph.className = 'dph';
-        ph.innerHTML = '<span class="pt-ic">' + (f.kind === 'video' ? '🎞️' : f.kind === 'foto' ? '🖼️' : '📄') + '</span>';
+        ph.innerHTML = f.kind === 'video' ? '<span class="play" aria-hidden="true">▶</span>' : '<span class="pt-ic">' + (f.kind === 'foto' ? '🖼️' : '📄') + '</span>';
         ph._file = f;
         card.appendChild(ph);
         if (upd) {
@@ -793,7 +793,7 @@
         card.className = 'dc ' + (role === 'ostaje' ? 'dc-keep' : 'dc-extra');
         var ph = document.createElement('div');
         ph.className = 'dph';
-        ph.innerHTML = '<span class="pt-ic">' + (f.kind === 'video' ? '🎞️' : f.kind === 'foto' ? '🖼️' : '📄') + '</span>';
+        ph.innerHTML = f.kind === 'video' ? '<span class="play" aria-hidden="true">▶</span>' : '<span class="pt-ic">' + (f.kind === 'foto' ? '🖼️' : '📄') + '</span>';
         ph._file = f;
         if (f.handle) {
           ph.tabIndex = 0;
@@ -899,7 +899,7 @@
       var napomena = r.action === 'preimenuj' || edited ? '' : r.note;
       var action = edited ? 'preimenuj' : r.action;
       var pf = state.byPath[r.from], pth = '';
-      if (pf && pf.handle && (pf.kind === 'video' || pf.kind === 'foto')) pth = '<button type="button" class="pt" data-p="' + esc(r.from) + '" aria-label="' + (pf.kind === 'video' ? 'Pusti video ' : 'Otvori ') + esc(baseOf(r.from)) + '"><span class="pt-ic">' + (pf.kind === 'video' ? '🎞️' : '🖼️') + '</span></button>';
+      if (pf && pf.handle && (pf.kind === 'video' || pf.kind === 'foto')) pth = '<button type="button" class="pt" data-p="' + esc(r.from) + '" aria-label="' + (pf.kind === 'video' ? 'Pusti video ' : 'Otvori ') + esc(baseOf(r.from)) + '">' + (pf.kind === 'video' ? '<span class="play" aria-hidden="true">▶</span>' : '<span class="pt-ic">🖼️</span>') + '</button>';
       return '<tr class="' + r.action + '"><td class="c-sel">' + cellSel + '</td><td>' + esc(action) + '</td><td class="c-now">' + pth + '<span>' + esc(r.from) + '</span></td><td>' + cellNew + '</td><td>' + esc(napomena) + '</td></tr>';
     }).join('');
     observeThumbs($('rows'));
@@ -1225,7 +1225,8 @@
       fig.addEventListener('click', openIt);
       fig.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openIt(); } });
       box.appendChild(fig);
-      if (f.kind !== 'foto') { var ic = document.createElement('span'); ic.className = 'cell-ic'; ic.textContent = f.kind === 'video' ? '🎞️' : '📄'; fig.insertBefore(ic, cap); }
+      if (f.kind === 'video') { var pl0 = document.createElement('span'); pl0.className = 'play'; pl0.setAttribute('aria-hidden', 'true'); pl0.textContent = '▶'; fig.insertBefore(pl0, cap); }
+      else if (f.kind !== 'foto') { var ic = document.createElement('span'); ic.className = 'cell-ic'; ic.textContent = '📄'; fig.insertBefore(ic, cap); }
       if (f.kind === 'video' && f.handle) putThumb(fig, f);
       if (f.handle && THUMB_OK.test(S.extOf(f.name))) {
         f.handle.getFile().then(function (file) {
@@ -1352,7 +1353,7 @@
       var th = document.createElement('span');
       th.className = 'tl-th';
       var cover = list.filter(isThumb)[0];
-      th.textContent = list[0].kind === 'video' ? '🎞️' : '🖼️';
+      th.innerHTML = list[0].kind === 'video' ? '<span class="play" aria-hidden="true">▶</span>' : '🖼️';
       var info = document.createElement('span');
       info.className = 'tl-info';
       info.innerHTML = '<b>' + esc(niceName(top)) + '</b><small>' + esc(MJESECI[m - 1] + ' ' + y + '.') + '</small><span class="tl-stat">▣ ' + esc(stat.join(' · ')) + '</span>';
@@ -1371,7 +1372,7 @@
           cell.className = 'tl-cell';
           cell.title = f.path + ' · ' + f.date.d + '. ' + f.date.m + '. ' + f.date.y + '.';
           if (isThumb(f)) cell.classList.add('zoomable');
-          cell.textContent = f.kind === 'video' ? '🎞️' : '🖼️';
+          if (f.kind === 'video') cell.innerHTML = '<span class="play" aria-hidden="true">▶</span>'; else cell.textContent = '🖼️';
           cell._file = f;
           cell.tabIndex = 0;
           cell.setAttribute('role', 'button');
@@ -1380,7 +1381,7 @@
           cell.addEventListener('click', open);
           cell.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
           row.appendChild(cell);
-          if (isThumb(f)) loadDupImg(cell, tlUrls);
+          if (isThumb(f)) loadDupImg(cell, tlUrls); else if (f.kind === 'video' && f.handle) putThumb(cell, f);
         });
         shown += next.length;
         if (more) more.remove();
