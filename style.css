@@ -605,3 +605,7 @@ html { font-size: 106.25%; }
 .stack .p1, .astack .p1 { background: url(img/primjer-1.svg) center / cover no-repeat; }
 .stack .p2, .astack .p2 { background: url(img/primjer-2.svg) center / cover no-repeat; }
 .stack .pol.has-img, .astack .pol.has-img { background: var(--img) center / cover no-repeat; }
+
+/* Nova pozadina: krem papir (jedna slika, bez ponavljanja) */
+body { background: #f6eadb; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: #f6eadb url(img/papir-krem.jpg) center / cover no-repeat; pointer-events: none; }
