@@ -194,7 +194,7 @@ h2.section { font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem;
   .side { display: block; }
   .tabbar { display: none; }
   .shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); grid-template-areas: "head head" "side main"; min-height: 100vh; }
-  .dhead { grid-area: head; grid-template-columns: 222px minmax(0, 640px) 1fr; gap: 18px; padding: 16px 28px 8px 24px; }
+  .dhead { grid-area: head; grid-template-columns: 222px minmax(0, 1fr); gap: 18px; padding: 16px 28px 8px 24px; }
   .book { width: 46px; height: 38px; }
   .brand-name { font-size: 1.9rem; }
   .search { grid-column: 2; grid-row: 1; height: 48px; padding: 0 18px; }
@@ -211,20 +211,20 @@ h2.section { font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem;
   .side-lav { position: absolute; left: 18px; bottom: 14px; width: 54px; }
   .side-daisy { position: absolute; left: 66px; bottom: 6px; width: 70px; }
   .app { grid-area: main; padding: 0 28px 48px 8px; }
-  .dhero { grid-template-columns: 300px minmax(0, 1fr); gap: 8px 28px; align-items: center; margin: 4px 0 24px; }
-  .stack { width: auto; height: 190px; margin: 0; }
+  .dhero { grid-template-columns: minmax(0, 1fr) 300px; gap: 8px 28px; align-items: center; margin: 4px 0 24px; }
+  .stack { grid-column: 2; grid-row: 1; width: auto; height: 190px; margin: 0; }
   .stack .pol { width: 150px; height: 124px; padding: 6px 6px 22px; }
   .stack .p1 { left: 26px; top: 40px; }
   .stack .p2 { left: 112px; top: 14px; }
   .stack-tape { width: 96px; left: 116px; top: 2px; }
   .stack-lav { width: 50px; left: -4px; top: 30px; }
   .stack-heart { width: 30px; left: 196px; bottom: 14px; }
-  .drop { grid-column: 2; min-height: 170px; padding: 28px 24px; border-radius: 28px; }
+  .drop { grid-column: 1; grid-row: 1; min-height: 170px; padding: 28px 24px; border-radius: 28px; }
   .drop svg { width: 64px; height: 56px; }
   .drop b { font-size: 1.9rem; }
   .drop span { max-width: none; font-size: 1rem; }
   .drop-plane { right: 30px; bottom: 20px; width: 96px; }
-  .demo-link, .dhero .warn { grid-column: 2; }
+  .demo-link, .dhero .warn { grid-column: 1; }
   h2.section { font-size: 1.3rem; }
   .quick { scroll-snap-type: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 150px)); overflow: visible; margin: 0 0 8px; padding: 0; }
   .qf { flex: none; padding: 16px 8px 12px; }
