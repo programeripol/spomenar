@@ -331,7 +331,6 @@
     $('n-dupes').textContent = extras + (extras === 1 ? ' kopija' : ' kopija');
     var notes = [];
     if (approx) notes.push('Za vrlo velike datoteke (preko 256 MB) uspoređujem uzorak sadržaja, pa su ti duplikati označeni kao "vjerojatni". Prije bilo kakvog brisanja pogledaj ih sama.');
-    if (noDate) notes.push(noDate + ' datoteka nema datum snimanja pa im ne predlažem novo ime.');
     $('notes').innerHTML = notes.map(function (n) { return '<p>' + esc(n) + '</p>'; }).join('');
     $('summary').hidden = false;
     renderPolaroids();
