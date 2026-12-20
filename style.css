@@ -148,7 +148,7 @@ body { background: #fdf8f4; }
 .dhead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; align-items: center; padding: 12px 14px 6px; }
 .brand { display: flex; align-items: center; gap: 8px; }
 .book { width: 38px; height: 32px; flex: none; }
-.brand-name { font: 700 1.6rem/1 "Baloo 2", system-ui, sans-serif; color: #231a2e; }
+.brand-name { font: 500 1.7rem/1 "Baloo 2", system-ui, sans-serif; color: #231a2e; }
 .search { grid-column: 1 / -1; grid-row: 2; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 16px; background: #fff; border: 1.5px solid var(--line); border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.04); }
 .search:focus-within { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(226, 96, 79, .18); }
 .search svg { width: 22px; height: 22px; color: var(--muted); flex: none; }
@@ -170,7 +170,7 @@ h2.section { font-family: "Baloo 2", system-ui, sans-serif; font-size: 1.25rem; 
 .drop { position: relative; min-height: 150px; display: grid; justify-items: center; align-content: center; gap: 4px; padding: 22px 18px; color: var(--ink); text-align: center; background: #fff1ec; border: 2px dashed #e9a79a; border-radius: 26px; box-shadow: 0 4px 14px rgba(226, 96, 79, .08); }
 .drop:hover:not(:disabled) { background: #ffe7df; }
 .drop svg { width: 56px; height: 48px; }
-.drop b { font: 700 1.6rem/1.1 "Baloo 2", system-ui, sans-serif; }
+.drop b { font: 500 1.7rem/1.1 "Baloo 2", system-ui, sans-serif; }
 .drop span { color: var(--muted); font-size: .92rem; max-width: 24ch; }
 .drop-plane { right: 12px; bottom: 10px; width: 62px; opacity: .85; }
 .demo-link { margin: 0; text-align: center; color: var(--muted); }
@@ -196,7 +196,7 @@ h2.section { font-family: "Baloo 2", system-ui, sans-serif; font-size: 1.25rem; 
   .shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); grid-template-areas: "head head" "side main"; min-height: 100vh; }
   .dhead { grid-area: head; grid-template-columns: 222px minmax(0, 1fr); gap: 18px; padding: 16px 28px 8px 24px; }
   .book { width: 46px; height: 38px; }
-  .brand-name { font-size: 1.9rem; }
+  .brand-name { font-size: 2rem; }
   .search { grid-column: 2; grid-row: 1; height: 48px; padding: 0 18px; }
   .plus { grid-column: 3; grid-row: 1; justify-self: end; width: 48px; height: 48px; }
   .side { grid-area: side; position: relative; padding: 10px 14px 120px; }
@@ -221,7 +221,7 @@ h2.section { font-family: "Baloo 2", system-ui, sans-serif; font-size: 1.25rem; 
   .stack-heart { width: 30px; left: 196px; bottom: 14px; }
   .drop { grid-column: 1; grid-row: 1; min-height: 170px; padding: 28px 24px; border-radius: 28px; }
   .drop svg { width: 64px; height: 56px; }
-  .drop b { font-size: 1.9rem; }
+  .drop b { font-size: 2rem; }
   .drop span { max-width: none; font-size: 1rem; }
   .drop-plane { right: 30px; bottom: 20px; width: 96px; }
   .demo-link, .dhero .warn { grid-column: 1; }
@@ -580,7 +580,7 @@ body.has-data .dhero, body.has-data .today { display: none; }
 
 /* Baloo 2: manji razmak redaka jer je font visok */
 body { line-height: 1.35; font-weight: 400; }
-.brand-name { font-weight: 700; line-height: 1; }
+.brand-name { font-weight: 500; line-height: 1; }
 h1, h2, h3 { line-height: 1.15; }
 html { font-size: 106.25%; }
 
