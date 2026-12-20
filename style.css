@@ -609,3 +609,14 @@ html { font-size: 106.25%; }
 /* Nova pozadina: krem papir (jedna slika, bez ponavljanja) */
 body { background: #f6eadb; }
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: #f6eadb url(img/papir-krem.jpg) center / cover no-repeat; pointer-events: none; }
+
+/* Manji box "Odaberi mapu" */
+.drop { min-height: 104px; padding: 14px 16px; gap: 2px; border-radius: 22px; }
+.drop svg { width: 40px; height: 34px; }
+.drop b { font-size: 1.35rem; }
+.drop span { font-size: .85rem; }
+.drop-plane { width: 46px; right: 10px; bottom: 8px; }
+@media (min-width: 960px) {
+  .drop { min-height: 112px; padding: 16px 20px; max-width: 520px; border-radius: 24px; }
+  .drop b { font-size: 1.5rem; }
+}
