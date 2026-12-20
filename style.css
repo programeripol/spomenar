@@ -569,3 +569,11 @@ body.has-data .dhero, body.has-data .today { display: none; }
 @media (min-width: 960px) {
   .has-flowers .side-flowers { left: 50%; transform: translateX(-50%); width: 132px; }
 }
+
+/* ilustrirane ikone navigacije */
+.ni { width: 30px; height: 30px; object-fit: contain; flex: none; display: block; }
+.tabbar .ni { width: 30px; height: 30px; }
+@media (min-width: 960px) {
+  .side nav .ni { width: 46px; height: 46px; margin: -6px 0 -6px -4px; }
+  .side nav button:has(.ni) { padding-top: 10px; padding-bottom: 10px; }
+}

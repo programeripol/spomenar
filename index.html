@@ -67,15 +67,15 @@
   </header>
   <aside class="side">
     <nav aria-label="Glavna navigacija">
-      <button data-go="home" aria-current="page"><svg><use href="#i-home"/></svg><span>Album</span></button>
-      <button data-go="photos"><svg><use href="#i-image"/></svg><span>Fotografije</span></button>
-      <button data-go="docs"><svg><use href="#i-doc-nav"/></svg><span>Dokumenti</span></button>
-      <button data-go="plan"><svg><use href="#i-plan"/></svg><span>Plan</span></button>
-      <button data-go="dupes"><svg><use href="#i-dupes"/></svg><span>Duplikati</span></button>
+      <button data-ic="album" data-go="home" aria-current="page"><svg><use href="#i-home"/></svg><span>Album</span></button>
+      <button data-ic="fotografije" data-go="photos"><svg><use href="#i-image"/></svg><span>Fotografije</span></button>
+      <button data-ic="dokumenti" data-go="docs"><svg><use href="#i-doc-nav"/></svg><span>Dokumenti</span></button>
+      <button data-ic="plan" data-go="plan"><svg><use href="#i-plan"/></svg><span>Plan</span></button>
+      <button data-ic="duplikati" data-go="dupes"><svg><use href="#i-dupes"/></svg><span>Duplikati</span></button>
       <hr>
-      <button disabled title="Uskoro"><svg><use href="#i-people"/></svg><span>Ljudi i ljubimci</span><small>uskoro</small></button>
-      <button data-go="timeline"><svg><use href="#i-calendar"/></svg><span>Vremenska crta</span></button>
-      <button disabled title="Uskoro"><svg><use href="#i-tag"/></svg><span>Oznake</span><small>uskoro</small></button>
+      <button data-ic="ljudi" disabled title="Uskoro"><svg><use href="#i-people"/></svg><span>Ljudi i ljubimci</span><small>uskoro</small></button>
+      <button data-ic="crta" data-go="timeline"><svg><use href="#i-calendar"/></svg><span>Vremenska crta</span></button>
+      <button data-ic="oznake" disabled title="Uskoro"><svg><use href="#i-tag"/></svg><span>Oznake</span><small>uskoro</small></button>
     </nav>
     <img class="st side-lav" src="img/lavanda-a.png" alt="" aria-hidden="true">
     <img class="st side-daisy" src="img/tratincica.png" alt="" aria-hidden="true">
@@ -137,7 +137,7 @@
           <div class="abtns">
             <button data-act="pick"><svg><use href="#i-plus"/></svg><span>Dodaj</span></button>
             <button data-go="plan"><svg><use href="#i-sort"/></svg><span>Sortiraj</span></button>
-            <button data-go="dupes"><svg><use href="#i-dupes"/></svg><span>Duplikati</span></button>
+            <button data-ic="duplikati" data-go="dupes"><svg><use href="#i-dupes"/></svg><span>Duplikati</span></button>
             <button id="restart"><svg><use href="#i-restart"/></svg><span>Ispočetka</span></button>
           </div>
         </div>
@@ -269,11 +269,11 @@
   </main>
 
   <nav class="tabbar" aria-label="Glavna navigacija">
-    <button data-go="home" aria-current="page"><svg><use href="#i-home"/></svg><span>Album</span></button>
-    <button data-go="photos"><svg><use href="#i-image"/></svg><span>Fotke</span></button>
-    <button data-go="docs"><svg><use href="#i-doc-nav"/></svg><span>Dokumenti</span></button>
-    <button data-go="timeline"><svg><use href="#i-calendar"/></svg><span>Crta</span></button>
-    <button data-go="plan"><svg><use href="#i-plan"/></svg><span>Plan</span></button>
+    <button data-ic="album" data-go="home" aria-current="page"><svg><use href="#i-home"/></svg><span>Album</span></button>
+    <button data-ic="fotografije" data-go="photos"><svg><use href="#i-image"/></svg><span>Fotke</span></button>
+    <button data-ic="dokumenti" data-go="docs"><svg><use href="#i-doc-nav"/></svg><span>Dokumenti</span></button>
+    <button data-ic="crta" data-go="timeline"><svg><use href="#i-calendar"/></svg><span>Crta</span></button>
+    <button data-ic="plan" data-go="plan"><svg><use href="#i-plan"/></svg><span>Plan</span></button>
   </nav>
 </div>
 </div>
@@ -297,5 +297,17 @@
 </div>
 <script src="core.js"></script>
 <script src="app.js"></script>
+<script>
+/* Ilustrirane ikone navigacije: ako postoji img/ikona-NAZIV.png, zamjenjuje crtanu ikonu */
+Array.prototype.forEach.call(document.querySelectorAll('button[data-ic]'), function (b) {
+  var im = new Image(); var n = b.getAttribute('data-ic');
+  im.onload = function () {
+    var svg = b.querySelector('svg'); if (!svg) return;
+    im.className = 'ni'; im.alt = ''; im.setAttribute('aria-hidden', 'true');
+    svg.replaceWith(im); document.body.classList.add('has-nav-img');
+  };
+  im.src = 'img/ikona-' + n + '.png';
+});
+</script>
 </body>
 </html>
