@@ -73,32 +73,45 @@
     } catch (e) {
       return; // odustala
     }
+    await addDirs([dir]);
+  }
+
+  /* Dodaje jednu ili više mapa (odabir ili povlačenje). Ako su već dodane mape, nove se dodaju na njih. */
+  async function addDirs(dirs) {
+    if (!dirs.length) return;
     var adding = state.files.length > 0 && !state.demo && state.roots.length > 0;
-    var prefix = '';
-    if (adding) {
-      for (var j = 0; j < state.roots.length; j++) {
-        if (state.roots[j].dir.isSameEntry && await state.roots[j].dir.isSameEntry(dir)) {
-          setStatus('Ta mapa je već dodana.'); $('progress').hidden = false;
-          setTimeout(function () { $('progress').hidden = true; }, 3000);
-          return;
-        }
+    if (!adding) resetState();
+    var fresh = [];
+    for (var d = 0; d < dirs.length; d++) {
+      var dir = dirs[d], dup = false;
+      for (var j = 0; j < state.roots.length + fresh.length; j++) {
+        var r = j < state.roots.length ? state.roots[j] : fresh[j - state.roots.length];
+        if (r.dir.isSameEntry && await r.dir.isSameEntry(dir)) { dup = true; break; }
       }
-      // prva mapa dobiva svoje ime ispred putova, da se mape ne pomiješaju
-      if (state.roots.length === 1) {
-        var first = state.roots[0].name;
-        state.files.forEach(function (f) { f.path = first + '/' + f.path; });
-        state.sel = {}; state.edits = {}; state.editing = null;
-      }
-      var base = dir.name, nm = base, n = 2;
-      while (state.roots.some(function (r) { return r.name === nm; })) nm = base + ' (' + (n++) + ')';
-      prefix = nm;
-      state.roots.push({ dir: dir, name: nm });
-    } else {
-      resetState();
-      state.roots = [{ dir: dir, name: dir.name }];
+      if (!dup) fresh.push({ dir: dir, name: dir.name });
     }
-    state.root = dir;
-    state.rootName = state.roots.length > 1 ? state.roots.map(function (r) { return r.name; }).join(', ') : dir.name;
+    if (!fresh.length) {
+      setStatus('Te mape su već dodane.'); $('progress').hidden = false;
+      setTimeout(function () { $('progress').hidden = true; }, 3000);
+      return;
+    }
+    var total = state.roots.length + fresh.length;
+    if (total > 1 && state.roots.length === 1) {
+      // prva mapa dobiva svoje ime ispred putova, da se mape ne pomiješaju
+      var first = state.roots[0].name;
+      state.files.forEach(function (f) { f.path = first + '/' + f.path; });
+      state.sel = {}; state.edits = {}; state.editing = null;
+    }
+    var used = state.roots.map(function (r) { return r.name; });
+    fresh.forEach(function (r) {
+      var base = r.name, nm = base, n = 2;
+      while (used.indexOf(nm) >= 0) nm = base + ' (' + (n++) + ')';
+      r.name = nm; used.push(nm);
+    });
+    var prefixed = total > 1;
+    state.roots = state.roots.concat(fresh);
+    state.root = state.roots[0].dir;
+    state.rootName = state.roots.map(function (r) { return r.name; }).join(', ');
     $('apply-msg').textContent = '';
     $('undo').hidden = true;
     $('log').hidden = true;
@@ -107,8 +120,10 @@
     setPickDisabled(true);
     setStatus('Skeniram…');
     try {
-      await scan(dir, prefix);
-      if (state.cancel) throw new Error('prekinuto');
+      for (var k = 0; k < fresh.length; k++) {
+        await scan(fresh[k].dir, prefixed ? fresh[k].name : '');
+        if (state.cancel) throw new Error('prekinuto');
+      }
       await findDuplicates();
       finish(state.rootName);
     } catch (e) {
@@ -121,6 +136,25 @@
     $('progress').hidden = true;
     setPickDisabled(false);
   }
+
+  /* Povlačenje više mapa odjednom na stranicu (Chrome/Edge). */
+  function setupDrop() {
+    var zone = document.querySelector('.dhero .drop');
+    var over = function (e) { if (window.showDirectoryPicker && e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') >= 0) { e.preventDefault(); document.body.classList.add('dragging'); } };
+    window.addEventListener('dragover', over);
+    window.addEventListener('dragleave', function (e) { if (!e.relatedTarget) document.body.classList.remove('dragging'); });
+    window.addEventListener('drop', async function (e) {
+      if (!window.showDirectoryPicker || !e.dataTransfer) return;
+      e.preventDefault();
+      document.body.classList.remove('dragging');
+      var items = Array.prototype.slice.call(e.dataTransfer.items || []).filter(function (i) { return i.kind === 'file'; });
+      var promises = items.map(function (i) { return i.getAsFileSystemHandle ? i.getAsFileSystemHandle() : Promise.resolve(null); });
+      var handles = (await Promise.all(promises)).filter(function (h) { return h && h.kind === 'directory'; });
+      if (!handles.length) { setStatus('Povuci mape (ne pojedinačne datoteke).'); $('progress').hidden = false; setTimeout(function () { $('progress').hidden = true; }, 3000); return; }
+      await addDirs(handles);
+    });
+  }
+  setupDrop();
 
   function finish(folderName) {
     state.groups = S.groupDuplicates(state.files);

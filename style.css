@@ -282,3 +282,5 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--purple);
 .addbar { margin: 0 0 16px; }
 
 .stack .pol.has-img::before { background: var(--img) center / cover no-repeat; }
+
+body.dragging .drop { background: #ffe1d9; border-color: #e2604f; }
