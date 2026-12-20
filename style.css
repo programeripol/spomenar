@@ -18,7 +18,7 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   color: var(--ink);
-  font: 16px/1.5 Nunito, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 16px/1.5 "Baloo 2", system-ui, -apple-system, "Segoe UI", sans-serif;
   background: var(--cream) url("img/papir.jpg") center top / 520px auto repeat;
 }
 .app { max-width: 760px; margin: 0 auto; min-height: 100vh; padding-bottom: 88px; }
@@ -30,7 +30,7 @@ body {
   text-align: center;
   clip-path: polygon(0 0, 100% 0, 100% 88%, 96% 94%, 92% 89%, 87% 95%, 82% 90%, 77% 96%, 71% 91%, 66% 95%, 60% 89%, 55% 95%, 49% 90%, 43% 96%, 38% 91%, 32% 95%, 27% 89%, 21% 95%, 16% 90%, 10% 96%, 5% 91%, 0 94%);
 }
-.logo { font: 400 3rem/1 Allura, Georgia, cursive; margin: 0; color: var(--purple-dark); }
+.logo { font: 400 3rem/1 "Baloo 2", system-ui, sans-serif; margin: 0; color: var(--purple-dark); }
 .top-note { margin: 4px 0 0; color: var(--purple-dark); font-size: .95rem; }
 
 main { padding: 8px 16px 0; }
@@ -38,7 +38,7 @@ main { padding: 8px 16px 0; }
 h2.section { font-size: 1.15rem; margin: 18px 0 10px; }
 h2.section small { font-weight: 400; color: var(--muted); margin-left: 6px; }
 .muted { color: var(--muted); }
-.hand { font: 700 1.35rem/1.2 Caveat, cursive; margin: 0 0 2px; }
+.hand { font: 700 1.35rem/1.2 "Baloo 2", system-ui, sans-serif; margin: 0 0 2px; }
 
 /* Hero: kraft papir s trakom i tratinčicom */
 .hero {
@@ -51,7 +51,7 @@ h2.section small { font-weight: 400; color: var(--muted); margin-left: 6px; }
   overflow: hidden;
 }
 .hero p { margin: 0 0 12px; max-width: 52ch; }
-.hello { font: 700 1.6rem/1.2 Caveat, cursive; }
+.hello { font: 700 1.6rem/1.2 "Baloo 2", system-ui, sans-serif; }
 .st { position: absolute; pointer-events: none; user-select: none; }
 .tape-a { width: 120px; top: -6px; right: 14px; transform: rotate(6deg); }
 .daisy { width: 58px; top: -22px; right: 150px; transform: rotate(-12deg); }
@@ -148,7 +148,7 @@ body { background: #fdf8f4; }
 .dhead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; align-items: center; padding: 12px 14px 6px; }
 .brand { display: flex; align-items: center; gap: 8px; }
 .book { width: 38px; height: 32px; flex: none; }
-.brand-name { font: 700 1.6rem/1 Georgia, "Times New Roman", serif; color: #231a2e; }
+.brand-name { font: 700 1.6rem/1 "Baloo 2", system-ui, sans-serif; color: #231a2e; }
 .search { grid-column: 1 / -1; grid-row: 2; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 16px; background: #fff; border: 1.5px solid var(--line); border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.04); }
 .search:focus-within { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(226, 96, 79, .18); }
 .search svg { width: 22px; height: 22px; color: var(--muted); flex: none; }
@@ -157,7 +157,7 @@ body { background: #fdf8f4; }
 .plus:hover:not(:disabled) { background: #e2604f; }
 .app { max-width: none; margin: 0; padding: 0 14px 96px; min-height: 0; }
 main { padding: 0; }
-h2.section { font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem; }
+h2.section { font-family: "Baloo 2", system-ui, sans-serif; font-size: 1.25rem; }
 
 .dhero { display: grid; gap: 8px; margin: 6px 0 18px; }
 .stack { position: relative; width: 250px; height: 150px; margin: 0 auto; }
@@ -170,7 +170,7 @@ h2.section { font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem;
 .drop { position: relative; min-height: 150px; display: grid; justify-items: center; align-content: center; gap: 4px; padding: 22px 18px; color: var(--ink); text-align: center; background: #fff1ec; border: 2px dashed #e9a79a; border-radius: 26px; box-shadow: 0 4px 14px rgba(226, 96, 79, .08); }
 .drop:hover:not(:disabled) { background: #ffe7df; }
 .drop svg { width: 56px; height: 48px; }
-.drop b { font: 700 1.6rem/1.1 Georgia, "Times New Roman", serif; }
+.drop b { font: 700 1.6rem/1.1 "Baloo 2", system-ui, sans-serif; }
 .drop span { color: var(--muted); font-size: .92rem; max-width: 24ch; }
 .drop-plane { right: 12px; bottom: 10px; width: 62px; opacity: .85; }
 .demo-link { margin: 0; text-align: center; color: var(--muted); }
@@ -275,7 +275,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--purple);
 .cf { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(24, 17, 26, .6); }
 .cf[hidden] { display: none; }
 .cf-box { background: #fffdf9; border-radius: 20px; padding: 22px 22px 18px; max-width: 520px; width: 100%; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
-.cf-box h2 { margin: 0 0 8px; font-family: Georgia, "Times New Roman", serif; font-size: 1.3rem; }
+.cf-box h2 { margin: 0 0 8px; font-family: "Baloo 2", system-ui, sans-serif; font-size: 1.3rem; }
 .cf-box ul { padding-left: 18px; margin: 10px 0; word-break: break-word; }
 .cf-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
 
@@ -308,7 +308,7 @@ body.dragging .drop { background: #ffe1d9; border-color: #e2604f; }
 
 .dupe-total { font-size: 1.05rem; margin: 6px 0 14px; padding: 10px 14px; background: #fff1ec; border-radius: 14px; }
 .cmp { background: #fff; border-radius: 18px; padding: 14px 16px; margin: 0 0 18px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
-.cmp h3 { margin: 0 0 10px; font-family: Georgia, "Times New Roman", serif; }
+.cmp h3 { margin: 0 0 10px; font-family: "Baloo 2", system-ui, sans-serif; }
 .cmp-pick { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .cmp-pick label { display: grid; gap: 4px; font-size: .85rem; color: var(--muted); flex: 1 1 200px; min-width: 0; }
 .cmp-pick select { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid #e6d9d0; background: #fffaf6; color: var(--ink); min-width: 0; }
@@ -323,7 +323,7 @@ body.dragging .drop { background: #ffe1d9; border-color: #e2604f; }
 .tl-years { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; position: sticky; top: 0; background: #fdf8f4; padding: 6px 0; z-index: 2; }
 .chip { display: inline-block; padding: 6px 14px; border-radius: 999px; background: #ffe1d9; color: #a3402f; text-decoration: none; font-weight: 700; font-size: .9rem; }
 .tl-year { margin: 0 0 22px; scroll-margin-top: 60px; }
-.tl-year h3 { font-family: Georgia, "Times New Roman", serif; font-size: 1.5rem; margin: 0 0 6px; border-bottom: 2px solid #f0c9bd; padding-bottom: 4px; }
+.tl-year h3 { font-family: "Baloo 2", system-ui, sans-serif; font-size: 1.5rem; margin: 0 0 6px; border-bottom: 2px solid #f0c9bd; padding-bottom: 4px; }
 .tl-year h3 small, .tl-month h4 small { color: var(--muted); font-weight: 400; }
 .tl-month { margin: 0 0 14px; min-height: 60px; }
 .tl-month h4 { margin: 8px 0 6px; text-transform: capitalize; }
@@ -350,7 +350,7 @@ body { background: #ecd29b url("img/papir.jpg") center top / 520px auto repeat; 
 .brand { grid-column: 1; grid-row: 1; }
 .brand-name { display: none; }
 .book { width: 40px; height: 34px; }
-.ptitle { grid-column: 2; grid-row: 1; margin: 0; text-align: center; font: 700 1.35rem/1.2 Nunito, system-ui, sans-serif; color: #231a2e; }
+.ptitle { grid-column: 2; grid-row: 1; margin: 0; text-align: center; font: 700 1.35rem/1.2 "Baloo 2", system-ui, sans-serif; color: #231a2e; }
 .search { grid-column: 1 / -1; grid-row: 2; border-color: #e3d5ef; }
 .search:focus-within { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(138, 99, 210, .2); }
 
@@ -365,7 +365,7 @@ body.has-data .dhero, body.has-data .today { display: none; }
 
 /* Album početna */
 .ahero { position: relative; padding-top: 262px; }
-.note-label { position: absolute; left: 2px; top: 10px; width: 56%; max-width: 330px; transform: rotate(-3deg); background: #f9f1dd; padding: 18px 12px 18px 38px; box-shadow: 0 3px 8px rgba(80, 50, 20, .3); border-radius: 3px; z-index: 2; font: 700 1.75rem/1.1 Caveat, cursive; color: #3a2d4d; text-align: center; overflow-wrap: anywhere; }
+.note-label { position: absolute; left: 2px; top: 10px; width: 56%; max-width: 330px; transform: rotate(-3deg); background: #f9f1dd; padding: 18px 12px 18px 38px; box-shadow: 0 3px 8px rgba(80, 50, 20, .3); border-radius: 3px; z-index: 2; font: 700 1.75rem/1.1 "Baloo 2", system-ui, sans-serif; color: #3a2d4d; text-align: center; overflow-wrap: anywhere; }
 .note-label::before { content: ""; position: absolute; left: 9px; top: 8px; bottom: 8px; width: 14px; background: radial-gradient(circle, #cdbb90 0 3.5px, transparent 4.5px) 0 0 / 14px 24px repeat-y; }
 .astack { position: absolute; right: 0; top: 0; width: 50%; height: 250px; }
 .astack .pol { position: absolute; width: 118px; height: 100px; padding: 5px 5px 18px; background: #fff; border-radius: 3px; box-shadow: 0 5px 12px rgba(80, 50, 20, .35); }
@@ -403,7 +403,7 @@ body.has-data .dhero, body.has-data .today { display: none; }
 .env-yellow { --ec: #fbe49a; } .env-peach { --ec: #f9c9b6; } .env-pink { --ec: #f5b8b0; } .env-lilac { --ec: #d9c8ee; } .env-green { --ec: #c5e0b8; } .env-yellow2 { --ec: #fbe49a; }
 .docs-hint { text-align: center; }
 .docs-list { margin-top: 24px; }
-.docs-list h3 { margin: 0 0 8px; font-family: Georgia, "Times New Roman", serif; }
+.docs-list h3 { margin: 0 0 8px; font-family: "Baloo 2", system-ui, sans-serif; }
 .docs-list h3 small { color: var(--muted); font-weight: 400; }
 .dlist { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 .dlist li { display: grid; gap: 1px; padding: 8px 12px; background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0, 0, 0, .08); }
@@ -577,3 +577,9 @@ body.has-data .dhero, body.has-data .today { display: none; }
   .side nav .ni { width: 46px; height: 46px; margin: -6px 0 -6px -4px; }
   .side nav button:has(.ni) { padding-top: 10px; padding-bottom: 10px; }
 }
+
+/* Baloo 2: manji razmak redaka jer je font visok */
+body { line-height: 1.35; font-weight: 400; }
+.brand-name { font-weight: 700; line-height: 1; }
+h1, h2, h3 { line-height: 1.15; }
+html { font-size: 106.25%; }
