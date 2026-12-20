@@ -51,3 +51,7 @@ Na kartici Plan označiš datoteke (ili "sve"), po želji upišeš vlastito ime,
 U usporedbi dvije mape ('Samo u A' / 'Samo u B') gumb kopira te datoteke u drugu mapu. Samo stvara nove datoteke: ništa se ne briše, ne prepisuje i izvor ostaje netaknut (ako ime već postoji, novoj se doda _2). Preglednik prije toga traži dopuštenje za pisanje.
 
 Datoteke čije su ime samo brojevi (npr. `10.png`) dobivaju prijedlog `ImeMape_10.png`, a ako se zna datum snimanja i `ImeMape_10_28-10-2022.png`.
+
+## Kanta
+
+U Fotografijama gumb s kvačicom uključuje označavanje (pojedine fotke ili "Označi sve"). "U kantu" ništa ne briše zauvijek: datoteke se prebacuju u mapu `_Spomenar_kanta` unutar odabrane mape, uz isti raspored podmapa. U izborniku Kanta ih se vraća na staro mjesto. Pravu kantu operacijskog sustava preglednik ne može koristiti. Trajno brisanje radi korisnik sam, u Exploreru.

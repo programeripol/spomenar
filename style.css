@@ -711,3 +711,8 @@ select { -webkit-appearance: none; appearance: none; padding-right: 46px !import
 .tl-th, .tl-cell { position: relative; }
 .pt .play { width: 26px; height: 26px; }
 .play { border: 2px solid rgba(255, 255, 255, .9); box-shadow: 0 1px 6px rgba(0, 0, 0, .35); box-sizing: border-box; }
+
+/* Označavanje i kanta */
+#p-sel.on { background: var(--purple); color: #fff; }
+#trashbar:not([hidden]) { margin-top: 10px; }
+.cell .cp-sel { top: 8px; left: 8px; }

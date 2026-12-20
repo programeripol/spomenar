@@ -68,7 +68,8 @@
     if (view === 'photos') { fillYears(); renderGrid('grid-all', state.gridShown, true); }
     if (view === 'timeline') renderTimeline();
     if (view === 'docs') renderDocs();
-    var T = { home: 'Album', photos: 'Fotografije', docs: 'Dokumenti', timeline: 'Vremenska crta', plan: 'Prijedlog sređivanja', dupes: 'Duplikati' };
+    if (view === 'trash') renderTrash();
+    var T = { home: 'Album', photos: 'Fotografije', docs: 'Dokumenti', timeline: 'Vremenska crta', plan: 'Prijedlog sređivanja', dupes: 'Duplikati', trash: 'Kanta' };
     $('ptitle').textContent = T[view] || 'Spomenar';
     Array.prototype.forEach.call(document.querySelectorAll('.tabbar button, .side button[data-go]'), function (b) {
       if (b.getAttribute('data-go') === view) b.setAttribute('aria-current', 'page');
@@ -233,11 +234,13 @@
     return null;
   }
 
+  var TRASH = '_Spomenar_kanta';
   async function scan(dirHandle, prefix) {
     for await (var entry of dirHandle.values()) {
       if (state.cancel) return;
       var path = prefix ? prefix + '/' + entry.name : entry.name;
       if (entry.kind === 'directory') {
+        if (entry.name === TRASH) continue;
         await scan(entry, path);
       } else if (!S.isIgnored(entry.name)) {
         try {
@@ -1159,6 +1162,7 @@
     $('pf-dot').hidden = !pv.year;
     state.gridShown = GRID_STEP;
     renderGrid('grid-all', state.gridShown, true);
+    updateTrashBar();
   }
   function notify(text) {
     var t = new Date();
@@ -1195,6 +1199,7 @@
   Array.prototype.forEach.call(document.querySelectorAll('input[name="ps"]'), function (r) { r.addEventListener('change', function () { pv.sort = r.value; redrawPhotos(); }); });
   $('py').addEventListener('change', function () { pv.year = $('py').value; redrawPhotos(); });
 
+  var selCfgs = {};
   function renderGrid(id, limit, withCount, listArg) {
     var box = $(id);
     (gridUrls[id] || []).forEach(function (u) { URL.revokeObjectURL(u); });
@@ -1224,6 +1229,16 @@
       var openIt = function () { lb.list = photos; openLb(i, fig); };
       fig.addEventListener('click', openIt);
       fig.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openIt(); } });
+      var selCfg = selCfgs[id];
+      if (selCfg) {
+        var cb = document.createElement('input');
+        cb.type = 'checkbox'; cb.className = 'cp-sel'; cb.checked = !!selCfg.sel[selCfg.key(f)];
+        cb.setAttribute('aria-label', 'Označi ' + f.name);
+        cb.addEventListener('click', function (e) { e.stopPropagation(); });
+        cb.addEventListener('keydown', function (e) { e.stopPropagation(); });
+        cb.addEventListener('change', function () { selCfg.sel[selCfg.key(f)] = cb.checked; selCfg.on(); });
+        fig.appendChild(cb);
+      }
       box.appendChild(fig);
       if (f.kind === 'video') { var pl0 = document.createElement('span'); pl0.className = 'play'; pl0.setAttribute('aria-hidden', 'true'); pl0.textContent = '▶'; fig.insertBefore(pl0, cap); }
       else if (f.kind !== 'foto') { var ic = document.createElement('span'); ic.className = 'cell-ic'; ic.textContent = '📄'; fig.insertBefore(ic, cap); }
@@ -1240,6 +1255,152 @@
         }).catch(function () {});
       }
     });
+  }
+
+
+  /* Kanta: fotke se ne brišu, nego se prebacuju u mapu _Spomenar_kanta unutar iste mape, a odande ih se može vratiti. */
+  function rootInfo(f) {
+    var parts = f.path.split('/');
+    var root = state.roots[0];
+    if (state.roots.length > 1) { var nm = parts.shift(); root = state.roots.filter(function (r) { return r.name === nm; })[0]; }
+    var name = parts.pop();
+    return { root: root, dirs: parts, name: name };
+  }
+  async function dirAt(base, parts, create) {
+    var d = base;
+    for (var i = 0; i < parts.length; i++) d = await d.getDirectoryHandle(parts[i], { create: !!create });
+    return d;
+  }
+  async function moveInto(handle, srcParent, destDir, wantName) {
+    var nm = wantName, n = 2;
+    var dot = wantName.lastIndexOf('.'), stem = dot > 0 ? wantName.slice(0, dot) : wantName, ext = dot > 0 ? wantName.slice(dot) : '';
+    while (!(await nameFree(destDir, nm))) nm = stem + '_' + (n++) + ext;
+    if (typeof handle.move === 'function') {
+      try { await handle.move(destDir, nm); return nm; } catch (e) { if (!(e && (e.name === 'TypeError' || e.name === 'NotSupportedError' || e.name === 'InvalidModificationError'))) throw e; }
+    }
+    /* Rezervno: kopiraj, provjeri veličinu, pa tek onda makni original. */
+    var file = await handle.getFile();
+    var fh = await destDir.getFileHandle(nm, { create: true });
+    var w = await fh.createWritable();
+    await file.stream().pipeTo(w);
+    var back = await fh.getFile();
+    if (back.size !== file.size) throw new Error('kopija nije potpuna');
+    await srcParent.removeEntry(handle.name);
+    return nm;
+  }
+  var tsel = {}, selMode = false;
+  function photoSelList() { return photoView(state.files); }
+  function updateTrashBar() {
+    var bar = $('trashbar');
+    bar.hidden = !selMode;
+    $('p-sel').setAttribute('aria-pressed', selMode ? 'true' : 'false');
+    $('p-sel').classList.toggle('on', selMode);
+    if (!selMode) { bar.innerHTML = ''; return; }
+    var all = photoSelList();
+    var chosen = function () { return all.filter(function (f) { return tsel[f.path]; }); };
+    bar.innerHTML = '';
+    var msg = document.createElement('p'); msg.className = 'muted copymsg'; msg.setAttribute('aria-live', 'polite');
+    var mk = function (t, cls) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (cls) b.className = cls; return b; };
+    var bAll = mk('Označi sve (' + all.length + ')'), bNone = mk('Poništi odabir');
+    var n = chosen().length;
+    var go = mk('U kantu (' + n + ')', 'primary'); go.disabled = n === 0;
+    var ok = mk('Da, prebaci u kantu', 'primary'), no = mk('Odustani');
+    ok.hidden = true; no.hidden = true;
+    function repaint() { Array.prototype.forEach.call($('grid-all').querySelectorAll('figure'), function (fg, i) { var c = fg.querySelector('.cp-sel'); var f = all[i]; if (c && f) c.checked = !!tsel[f.path]; }); }
+    function relabel() { var k = chosen().length; go.textContent = 'U kantu (' + k + ')'; go.disabled = k === 0; }
+    selCfgs['grid-all'].on = relabel;
+    bAll.addEventListener('click', function () { all.forEach(function (f) { tsel[f.path] = true; }); repaint(); relabel(); });
+    bNone.addEventListener('click', function () { Object.keys(tsel).forEach(function (k) { delete tsel[k]; }); repaint(); relabel(); });
+    go.addEventListener('click', function () {
+      go.hidden = true; ok.hidden = false; no.hidden = false;
+      msg.textContent = 'Prebacit će se ' + chosen().length + ' datoteka u mapu ' + TRASH + ' unutar tvoje mape. Ništa se ne briše zauvijek, a vratiti ih možeš u izborniku Kanta.';
+    });
+    no.addEventListener('click', function () { go.hidden = false; ok.hidden = true; no.hidden = true; msg.textContent = ''; });
+    ok.addEventListener('click', async function () {
+      ok.hidden = true; no.hidden = true;
+      var list = chosen();
+      msg.textContent = 'Čekam dopuštenje za pisanje…';
+      if (!(await ensureWrite())) { msg.textContent = 'Dopuštenje za pisanje nije odobreno, pa se ništa nije dogodilo.'; go.hidden = false; return; }
+      var done = 0, failed = [];
+      for (var i = 0; i < list.length; i++) {
+        var f = list[i], info = rootInfo(f);
+        msg.textContent = 'Prebacujem ' + (i + 1) + ' od ' + list.length + '…';
+        try {
+          var td = await dirAt(await info.root.dir.getDirectoryHandle(TRASH, { create: true }), info.dirs, true);
+          await moveInto(f.handle, f.parent, td, info.name);
+          done++; delete tsel[f.path];
+        } catch (e) { failed.push(f.name); }
+      }
+      msg.textContent = 'U kantu prebačeno: ' + done + ' od ' + list.length + '.' + (failed.length ? ' Nije uspjelo: ' + failed.slice(0, 5).join(', ') + (failed.length > 5 ? ' i još ' + (failed.length - 5) : '') + '.' : '') + ' Osvježavam…';
+      notify('U kantu prebačeno ' + done + ' datoteka.');
+      await refresh();
+      if (!$('view-photos').hidden) { fillYears(); redrawPhotos(); }
+      msg.textContent = 'U kantu prebačeno: ' + done + ' od ' + list.length + '.' + (failed.length ? ' Nije uspjelo: ' + failed.slice(0, 5).join(', ') + '.' : '') + ' Vratiti ih možeš u izborniku Kanta.';
+      var m3 = $('trashbar').querySelector('.copymsg'); if (m3) m3.textContent = msg.textContent;
+    });
+    bar.appendChild(bAll); bar.appendChild(bNone); bar.appendChild(go); bar.appendChild(ok); bar.appendChild(no); bar.appendChild(msg);
+  }
+  $('p-sel').addEventListener('click', function () {
+    selMode = !selMode;
+    Object.keys(tsel).forEach(function (k) { delete tsel[k]; });
+    if (selMode) selCfgs['grid-all'] = { sel: tsel, key: function (f) { return f.path; }, on: function () {} }; else delete selCfgs['grid-all'];
+    redrawPhotos();
+  });
+
+  var trashItems = [], trashSel = {};
+  async function scanTrash(dir, parts, ri, out) {
+    for await (var e of dir.values()) {
+      if (e.kind === 'directory') { await scanTrash(e, parts.concat([e.name]), ri, out); continue; }
+      try {
+        var file = await e.getFile();
+        out.push({ path: (state.roots.length > 1 ? state.roots[ri].name + '/' : '') + parts.concat([e.name]).join('/'), name: e.name, size: file.size, kind: S.classify(e.name), date: null, handle: e, parent: dir, ri: ri, dirs: parts });
+      } catch (er) { /* preskoči */ }
+    }
+  }
+  async function renderTrash() {
+    var box = $('trash-grid'), bar = $('trash-bar');
+    box.innerHTML = ''; bar.innerHTML = '';
+    if (!state.roots.length) { box.innerHTML = '<p class="muted">Još nema podataka. Odaberi mapu na Početnoj.</p>'; $('trash-count').textContent = ''; return; }
+    box.innerHTML = '<p class="muted">Tražim…</p>';
+    trashItems = []; Object.keys(trashSel).forEach(function (k) { delete trashSel[k]; });
+    for (var ri = 0; ri < state.roots.length; ri++) {
+      try { var td = await state.roots[ri].dir.getDirectoryHandle(TRASH); await scanTrash(td, [], ri, trashItems); } catch (e) { /* nema kante */ }
+    }
+    $('trash-count').textContent = trashItems.length ? '· ' + trashItems.length : '';
+    if (!trashItems.length) { box.innerHTML = '<p class="muted">Kanta je prazna.</p>'; return; }
+    selCfgs['trash-grid'] = { sel: trashSel, key: function (f) { return f.path; }, on: function () { relabel(); } };
+    renderGrid('trash-grid', 120, false, trashItems);
+    var mk = function (t, cls) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (cls) b.className = cls; return b; };
+    var bAll = mk('Označi sve (' + trashItems.length + ')'), bNone = mk('Poništi odabir'), go = mk('Vrati označene (0)', 'primary');
+    var msg = document.createElement('p'); msg.className = 'muted copymsg'; msg.setAttribute('aria-live', 'polite');
+    var chosen = function () { return trashItems.filter(function (f) { return trashSel[f.path]; }); };
+    function repaint() { Array.prototype.forEach.call(box.querySelectorAll('figure'), function (fg, i) { var c = fg.querySelector('.cp-sel'); if (c && trashItems[i]) c.checked = !!trashSel[trashItems[i].path]; }); }
+    function relabel() { var k = chosen().length; go.textContent = 'Vrati označene (' + k + ')'; go.disabled = k === 0; }
+    go.disabled = true;
+    bAll.addEventListener('click', function () { trashItems.forEach(function (f) { trashSel[f.path] = true; }); repaint(); relabel(); });
+    bNone.addEventListener('click', function () { Object.keys(trashSel).forEach(function (k) { delete trashSel[k]; }); repaint(); relabel(); });
+    go.addEventListener('click', async function () {
+      var list = chosen();
+      msg.textContent = 'Čekam dopuštenje za pisanje…';
+      if (!(await ensureWrite())) { msg.textContent = 'Dopuštenje za pisanje nije odobreno, pa se ništa nije dogodilo.'; return; }
+      var done = 0, failed = [];
+      for (var i = 0; i < list.length; i++) {
+        var f = list[i];
+        msg.textContent = 'Vraćam ' + (i + 1) + ' od ' + list.length + '…';
+        try {
+          var dest = await dirAt(state.roots[f.ri].dir, f.dirs, true);
+          await moveInto(f.handle, f.parent, dest, f.name);
+          done++;
+        } catch (e) { failed.push(f.name); }
+      }
+      notify('Vraćeno iz kante: ' + done + ' datoteka.');
+      await refresh();
+      await renderTrash();
+      var m2 = $('trash-bar'); var p = document.createElement('p'); p.className = 'muted copymsg';
+      p.textContent = 'Vraćeno ' + done + ' od ' + list.length + ' na staro mjesto.' + (failed.length ? ' Nije uspjelo: ' + failed.slice(0, 5).join(', ') + '.' : '');
+      m2.appendChild(p);
+    });
+    bar.appendChild(bAll); bar.appendChild(bNone); bar.appendChild(go); bar.appendChild(msg);
   }
 
   /* Dokumenti po kategorijama: prijedlog prema nazivu datoteke i mape. */
