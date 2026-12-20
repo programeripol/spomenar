@@ -31,6 +31,7 @@
 
   Array.prototype.forEach.call(document.querySelectorAll('[data-act="pick"]'), function (b) { b.addEventListener('click', pick); });
   $('restart').addEventListener('click', function () { location.reload(); });
+  $('refresh').addEventListener('click', function () { refresh(); });
   $('q').addEventListener('input', function () {
     state.query = $('q').value.trim().toLowerCase();
     state.shown = ROWS_STEP;
@@ -138,6 +139,40 @@
     }
     $('progress').hidden = true;
     setPickDisabled(false);
+  }
+
+  /* Osvježi: ponovno skenira iste mape (bez ponovnog biranja), npr. nakon kopiranja. */
+  async function refresh() {
+    if (!state.roots.length || state.demo) return;
+    var roots = state.roots, keep = state.mainKey;
+    var prefixed = roots.length > 1;
+    state.files = []; state.groups = []; state.plan = []; state.folders = [];
+    state.cancel = false; state.sel = {}; state.edits = {}; state.editing = null; state.lastBatch = null;
+    thumbCache = {};
+    $('apply-msg').textContent = '';
+    $('undo').hidden = true;
+    $('log').hidden = true;
+    $('progress').hidden = false;
+    $('cancel').disabled = false;
+    setPickDisabled(true);
+    setStatus('Osvježavam…');
+    try {
+      for (var k = 0; k < roots.length; k++) {
+        await scan(roots[k].dir, prefixed ? roots[k].name : '');
+        if (state.cancel) throw new Error('prekinuto');
+      }
+      await findDuplicates();
+      state.mainKey = keep;
+      finish(state.rootName);
+    } catch (e) {
+      setStatus(e && e.message === 'prekinuto' ? 'Prekinuto.' : 'Greška: ' + (e && e.message ? e.message : e));
+      setTimeout(function () { $('progress').hidden = true; }, 4000);
+      setPickDisabled(false);
+      return;
+    }
+    $('progress').hidden = true;
+    setPickDisabled(false);
+    notify('Osvježeno: ' + state.files.length + ' datoteka.');
   }
 
   /* Povlačenje više mapa odjednom na stranicu (Chrome/Edge). */
@@ -548,6 +583,9 @@
     no.type = 'button'; no.hidden = true; no.textContent = 'Odustani';
     var stop = document.createElement('button');
     stop.type = 'button'; stop.hidden = true; stop.textContent = 'Prekini';
+    var refreshBtn = document.createElement('button');
+    refreshBtn.type = 'button'; refreshBtn.className = 'primary'; refreshBtn.hidden = true; refreshBtn.textContent = 'Osvježi';
+    refreshBtn.addEventListener('click', function () { refresh(); });
     go.addEventListener('click', function () {
       go.hidden = true; ok.hidden = false; no.hidden = false;
       msg.textContent = 'Kopirat će se ' + list.length + ' datoteka u mapu ' + dest.name + '. Originali ostaju gdje jesu, ništa se ne briše ni ne prepisuje (ako ime već postoji, novoj se doda _2).';
@@ -579,10 +617,11 @@
         } catch (e) { failed.push(baseOf(f.path)); }
       }
       stop.hidden = true;
-      msg.textContent = 'Kopirano ' + done + ' od ' + list.length + (stopped ? ' (prekinuto)' : '') + ' u ' + dest.name + '.' + (failed.length ? ' Nije uspjelo: ' + failed.slice(0, 5).join(', ') + (failed.length > 5 ? ' i još ' + (failed.length - 5) : '') + '.' : '') + ' Za nove brojke ponovno dodaj mape.';
+      refreshBtn.hidden = false;
+      msg.textContent = 'Kopirano ' + done + ' od ' + list.length + (stopped ? ' (prekinuto)' : '') + ' u ' + dest.name + '.' + (failed.length ? ' Nije uspjelo: ' + failed.slice(0, 5).join(', ') + (failed.length > 5 ? ' i još ' + (failed.length - 5) : '') + '.' : '') + ' Klikni Osvježi za nove brojke.';
       notify('Kopirano ' + done + ' datoteka u ' + dest.name + '.');
     });
-    bar.appendChild(go); bar.appendChild(ok); bar.appendChild(no); bar.appendChild(stop); bar.appendChild(msg);
+    bar.appendChild(go); bar.appendChild(ok); bar.appendChild(no); bar.appendChild(stop); bar.appendChild(refreshBtn); bar.appendChild(msg);
     box.appendChild(bar);
   }
 
