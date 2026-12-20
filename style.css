@@ -632,3 +632,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
   .drop { max-width: none; min-height: 150px; padding: 24px 22px; margin-left: 24px; margin-right: 8px; }
   .drop b { font-size: 1.75rem; }
 }
+
+/* Hover slika zvonca poravnata s običnom da ikona ne "skače" */
+#bell img.h { transform: translate(-4px, 0) scale(.9); }
