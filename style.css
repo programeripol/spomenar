@@ -583,3 +583,20 @@ body { line-height: 1.35; font-weight: 400; }
 .brand-name { font-weight: 700; line-height: 1; }
 h1, h2, h3 { line-height: 1.15; }
 html { font-size: 106.25%; }
+
+/* Okvir s polaroidima (ilustracija) + prave fotke u prozorčićima */
+.stack, .astack { aspect-ratio: 900 / 707; }
+.stack .pol, .astack .pol { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border-radius: 0; background: none; box-shadow: none; transform: none; left: 0; right: auto; top: 0;
+  background: linear-gradient(180deg, #cfe6f5 0 50%, #9ccbe3 50% 68%, #ecd9ad 68%); -webkit-mask: var(--m) center / 100% 100% no-repeat; mask: var(--m) center / 100% 100% no-repeat; }
+.stack .pol::before, .astack .pol::before { display: none; }
+.stack .pol.has-img, .astack .pol.has-img { background: var(--img) center / cover no-repeat; }
+.stack .p1, .astack .p1 { --m: url(img/okno1.png); }
+.stack .p2, .astack .p2 { --m: url(img/okno2.png); background: linear-gradient(180deg, #f3d6c2 0 50%, #e2a98f 50% 68%, #a9c997 68%); }
+.stack .p2.has-img, .astack .p2.has-img { background: var(--img) center / cover no-repeat; }
+.pfr { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.stack { width: 260px; height: auto; }
+.astack { width: 54%; height: auto; max-width: 260px; }
+@media (min-width: 960px) {
+  .stack { width: 300px; height: auto; }
+  .astack { width: 420px; max-width: none; height: auto; align-self: start; }
+}
