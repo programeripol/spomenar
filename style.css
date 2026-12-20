@@ -304,3 +304,4 @@ body.dragging .drop { background: #ffe1d9; border-color: #e2604f; }
 .dc-keep .tag { background: #dff0e2; color: #2d6a3b; }
 .dc-extra .tag { background: #fde4dc; color: #a3402f; }
 @media (max-width: 600px) { .dc { flex-basis: 160px; } .dph { height: 130px; } }
+.dph.zoomable { cursor: zoom-in; }

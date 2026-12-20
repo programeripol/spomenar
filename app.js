@@ -430,6 +430,7 @@
       wrap.appendChild(head);
       var row = document.createElement('div');
       row.className = 'pair';
+      var grpFiles = [g.keep].concat(g.extras);
       [[g.keep, 'ostaje']].concat(g.extras.map(function (x) { return [x, 'duplikat']; })).forEach(function (pr) {
         var f = pr[0], role = pr[1];
         var card = document.createElement('figure');
@@ -438,6 +439,17 @@
         ph.className = 'dph';
         ph.textContent = f.kind === 'video' ? '🎞️' : f.kind === 'foto' ? '🖼️' : '📄';
         ph._file = f;
+        if (f.handle) {
+          ph.tabIndex = 0;
+          ph.setAttribute('role', 'button');
+          ph.setAttribute('aria-label', 'Povećaj ' + baseOf(f.path));
+          ph.classList.add('zoomable');
+          (function (idx) {
+            var open = function () { lb.list = grpFiles; openLb(idx, ph); };
+            ph.addEventListener('click', open);
+            ph.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+          })(grpFiles.indexOf(f));
+        }
         card.appendChild(ph);
         var cap = document.createElement('figcaption');
         cap.innerHTML = '<span class="tag">' + role + '</span><b>' + esc(baseOf(f.path)) + '</b><small>' + esc(dirOf(f.path).replace(/\/$/, '') || '(glavna mapa)') + '</small>';
@@ -777,10 +789,10 @@
   }
 
   /* Pregled fotografije preko cijelog ekrana s listanjem */
-  var lb = { i: -1, url: null, opener: null, token: 0 };
+  var lb = { i: -1, url: null, opener: null, token: 0, list: null };
   var lbEl = $('lb'), lbImg = $('lb-img'), lbFall = $('lb-fallback'), lbCap = $('lb-cap');
 
-  function photoList() { return state.files.filter(function (f) { return f.kind === 'foto'; }); }
+  function photoList() { if (lb.list) return lb.list; return state.files.filter(function (f) { return f.kind === 'foto'; }); }
 
   function openLb(i, opener) {
     lb.opener = opener || null;
@@ -794,6 +806,7 @@
     lbEl.hidden = true;
     document.body.style.overflow = '';
     lb.token++;
+    lb.list = null;
     if (lb.url) { URL.revokeObjectURL(lb.url); lb.url = null; }
     lbImg.removeAttribute('src');
     if (lb.opener && document.contains(lb.opener)) lb.opener.focus();
