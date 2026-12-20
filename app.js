@@ -55,7 +55,7 @@
 
   function show(view) {
     Array.prototype.forEach.call(document.querySelectorAll('.view'), function (v) { v.hidden = v.id !== 'view-' + view; });
-    if (view === 'photos') renderGrid('grid-all', state.gridShown, true);
+    if (view === 'photos') { fillYears(); renderGrid('grid-all', state.gridShown, true); }
     if (view === 'timeline') renderTimeline();
     if (view === 'docs') renderDocs();
     var T = { home: 'Album', photos: 'Fotografije', docs: 'Dokumenti', timeline: 'Vremenska crta', plan: 'Prijedlog sređivanja', dupes: 'Duplikati' };
@@ -721,6 +721,7 @@
     state.editing = null;
     finish(state.rootName);
     show('plan');
+    notify((stopped ? 'Prekinuto. ' : '') + 'Preimenovano ' + ok.length + ' od ' + paths.length + '.');
     msg.textContent = (stopped ? 'Prekinuto. ' : '') + 'Preimenovano ' + ok.length + ' od ' + paths.length + '.' + (skipped.length ? ' Preskočeno ' + skipped.length + ': ' + skipped.slice(0, 3).join('; ') + (skipped.length > 3 ? '…' : '') : '');
     $('undo').hidden = !(state.lastBatch && state.lastBatch.length);
     $('log').hidden = $('undo').hidden;
@@ -747,6 +748,7 @@
     $('log').hidden = true;
     finish(state.rootName);
     show('plan');
+    notify('Vraćeno ' + back + ' imena.');
     msg.textContent = 'Vraćeno ' + back + ' imena' + (skipped ? ', preskočeno ' + skipped : '') + '.';
   });
 
@@ -809,12 +811,85 @@
     finish(state.rootName);
   }
 
+  /* Fotografije: prikaz (mreža/popis), filter i poredak. Ništa se ne mijenja na disku. */
+  var pv = { view: 'grid', kind: 'foto', year: '', sort: '' };
+  function photoView(list) {
+    var out = state.files.filter(function (f) {
+      if (pv.kind === 'foto') return f.kind === 'foto';
+      if (pv.kind === 'video') return f.kind === 'video';
+      return f.kind === 'foto' || f.kind === 'video';
+    });
+    if (pv.year) out = out.filter(function (f) { return f.date && String(f.date.y) === pv.year; });
+    var key = function (f) { return f.date ? f.date.y * 10000 + f.date.m * 100 + f.date.d : null; };
+    if (pv.sort === 'name') out.sort(function (x, y) { return x.name.localeCompare(y.name, 'hr', { numeric: true }); });
+    if (pv.sort === 'new' || pv.sort === 'old') {
+      var dir = pv.sort === 'new' ? -1 : 1;
+      out.sort(function (x, y) {
+        var kx = key(x), ky = key(y);
+        if (kx === null && ky === null) return 0;
+        if (kx === null) return 1;
+        if (ky === null) return -1;
+        return (kx - ky) * dir;
+      });
+    }
+    return out;
+  }
+  function fillYears() {
+    var ys = {};
+    state.files.forEach(function (f) { if (f.date && (f.kind === 'foto' || f.kind === 'video')) ys[f.date.y] = 1; });
+    var sel = $('py'), cur = pv.year;
+    sel.innerHTML = '<option value="">Sve godine</option>' + Object.keys(ys).sort(function (a, b) { return b - a; }).map(function (y) { return '<option value="' + y + '">' + y + '</option>'; }).join('');
+    sel.value = cur;
+  }
+  function redrawPhotos() {
+    $('pf-dot').hidden = pv.kind === 'foto' && !pv.year;
+    state.gridShown = GRID_STEP;
+    renderGrid('grid-all', state.gridShown, true);
+  }
+  function notify(text) {
+    var t = new Date();
+    var when = ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2);
+    var box = $('bell-text');
+    if (!box.getAttribute('data-has')) { box.textContent = ''; box.setAttribute('data-has', '1'); }
+    box.insertAdjacentHTML('afterbegin', '<span class="nt">' + esc(when + ' · ' + text) + '</span>');
+    $('bell-dot').hidden = false;
+  }
+  var openPop = null;
+  function wirePop(btnId, popId) {
+    var b = $(btnId), p = $(popId);
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var willOpen = p.hidden;
+      closePops();
+      if (willOpen) { p.hidden = false; b.setAttribute('aria-expanded', 'true'); openPop = [b, p]; if (btnId === 'bell') $('bell-dot').hidden = true; }
+    });
+    p.addEventListener('click', function (e) { e.stopPropagation(); });
+  }
+  function closePops() {
+    if (openPop) { openPop[1].hidden = true; openPop[0].setAttribute('aria-expanded', 'false'); openPop = null; }
+  }
+  document.addEventListener('click', closePops);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePops(); });
+  wirePop('bell', 'bell-pop'); wirePop('prof', 'prof-pop'); wirePop('pf-btn', 'pf-pop'); wirePop('ps-btn', 'ps-pop');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-pv]'), function (b) {
+    b.addEventListener('click', function () {
+      pv.view = b.getAttribute('data-pv');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-pv]'), function (x) { x.classList.toggle('on', x === b); });
+      redrawPhotos();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="pk"]'), function (r) { r.addEventListener('change', function () { pv.kind = r.value; redrawPhotos(); }); });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="ps"]'), function (r) { r.addEventListener('change', function () { pv.sort = r.value; redrawPhotos(); }); });
+  $('py').addEventListener('change', function () { pv.year = $('py').value; redrawPhotos(); });
+
   function renderGrid(id, limit, withCount, listArg) {
     var box = $(id);
     (gridUrls[id] || []).forEach(function (u) { URL.revokeObjectURL(u); });
     gridUrls[id] = [];
     box.innerHTML = '';
     var photos = listArg || state.files.filter(function (f) { return f.kind === 'foto'; });
+    if (withCount) photos = photoView(photos);
+    box.classList.toggle('list', !!withCount && pv.view === 'list');
     if (withCount) {
       $('photos-empty').hidden = photos.length > 0;
       $('photos-count').textContent = photos.length ? '· ' + photos.length : '';
@@ -826,6 +901,10 @@
       var cap = document.createElement('figcaption');
       cap.textContent = f.name;
       fig.appendChild(cap);
+      var meta = document.createElement('span');
+      meta.className = 'cell-meta';
+      meta.textContent = S.folderOf(f.path) + (f.date ? ' · ' + f.date.d + '. ' + f.date.m + '. ' + f.date.y + '.' : '') + ' · ' + S.humanSize(f.size);
+      fig.appendChild(meta);
       fig.tabIndex = 0;
       fig.setAttribute('role', 'button');
       fig.setAttribute('aria-label', 'Otvori ' + f.name);

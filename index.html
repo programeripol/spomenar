@@ -41,14 +41,29 @@
     <symbol id="i-plane" viewBox="0 0 48 40"><path d="M44 6c-3-3-8 0-11 3l-8 8-17-5-4 4 14 8-4 5-8-1-2 3 9 2 2 9 3-2-1-8 5-4 8 14 4-4-5-17 8-8c3-3 6-7 3-10z" fill="#5da8a0" stroke="#3b7f78" stroke-width="2" stroke-linejoin="round"/></symbol>
     <symbol id="i-receipt" viewBox="0 0 48 40"><rect x="4" y="2" width="40" height="36" rx="6" fill="#fff" stroke="#3f9c8a" stroke-width="2.800"/><path d="M13 13h22M13 20h22M13 27h14" fill="none" stroke="#3f9c8a" stroke-width="3" stroke-linecap="round"/></symbol>
     <symbol id="i-box" viewBox="0 0 48 40"><rect x="4" y="3" width="40" height="11" rx="3" fill="#fff" stroke="#b8793f" stroke-width="2.800"/><path d="M7 14v20a3 3 0 0 0 3 3h28a3 3 0 0 0 3-3V14" fill="#fff" stroke="#b8793f" stroke-width="2.800"/><path d="M19 22h10" stroke="#b8793f" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" fill="currentColor"/><path d="M4.500 20.500c.8-4 3.700-6 7.500-6s6.700 2 7.500 6z" fill="currentColor"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.500" fill="currentColor"/><rect x="13" y="4" width="7" height="7" rx="1.500" fill="currentColor"/><rect x="4" y="13" width="7" height="7" rx="1.500" fill="currentColor"/><rect x="13" y="13" width="7" height="7" rx="1.500" fill="currentColor"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 7h2M4 12h2M4 17h2M9 7h11M9 12h11M9 17h11" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></symbol>
+    <symbol id="i-updown" viewBox="0 0 24 24"><path d="M8 20V5M4.500 8.500L8 5l3.500 3.500M16 4v15M12.500 15.500L16 19l3.500-3.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </defs>
 </svg>
 
 <div class="shell">
   <header class="dhead">
-    <div class="brand"><svg class="book" aria-hidden="true"><use href="#i-book"/></svg><span class="brand-name">Spomenar</span></div>
+    <div class="brand"><svg class="book" aria-hidden="true"><use href="#i-book"/></svg><img class="logo-img" src="img/logo.png" alt="" aria-hidden="true" onload="document.body.classList.add('has-logo')" onerror="this.remove()"><span class="brand-name">Spomenar</span></div>
     <h1 id="ptitle" class="ptitle">Album</h1>
     <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Pretraži po imenu datoteke" aria-label="Pretraži po imenu datoteke" autocomplete="off"></label>
+    <div class="hact">
+      <div class="popw">
+        <button type="button" class="ibtn" id="bell" aria-label="Obavijesti" aria-expanded="false"><svg aria-hidden="true"><use href="#i-bell"/></svg><i class="dot" id="bell-dot" hidden></i></button>
+        <div class="pop" id="bell-pop" hidden role="dialog" aria-label="Obavijesti"><b>Obavijesti</b><p id="bell-text">Za sada nema obavijesti.</p></div>
+      </div>
+      <div class="popw">
+        <button type="button" class="ibtn" id="prof" aria-label="Moj profil" aria-expanded="false"><svg aria-hidden="true"><use href="#i-user"/></svg></button>
+        <div class="pop" id="prof-pop" hidden role="dialog" aria-label="Moj profil"><b>Moj profil</b><p>Spomenar nema račune. Sve radi samo u tvom pregledniku i ništa se ne šalje na internet.</p></div>
+      </div>
+    </div>
   </header>
   <aside class="side">
     <nav aria-label="Glavna navigacija">
@@ -64,6 +79,7 @@
     </nav>
     <img class="st side-lav" src="img/lavanda-a.png" alt="" aria-hidden="true">
     <img class="st side-daisy" src="img/tratincica.png" alt="" aria-hidden="true">
+    <img class="st side-flowers" src="img/cvijece.png" alt="" aria-hidden="true" onload="document.body.classList.add('has-flowers')" onerror="this.remove()">
   </aside>
 <div class="app">
   <header class="top">
@@ -162,6 +178,35 @@
     <!-- FOTOGRAFIJE -->
     <section id="view-photos" class="view" hidden>
       <h2 class="section">Fotografije <small id="photos-count"></small></h2>
+      <div class="ptool" id="ptool">
+        <div class="seg" role="group" aria-label="Prikaz">
+          <button type="button" class="ibtn on" data-pv="grid" aria-label="Mreža" title="Mreža"><svg aria-hidden="true"><use href="#i-grid"/></svg></button>
+          <button type="button" class="ibtn" data-pv="list" aria-label="Popis" title="Popis"><svg aria-hidden="true"><use href="#i-list"/></svg></button>
+        </div>
+        <div class="ptool-r">
+          <div class="popw">
+            <button type="button" class="ibtn" id="pf-btn" aria-label="Filtriraj" title="Filtriraj" aria-expanded="false"><svg aria-hidden="true"><use href="#i-sort"/></svg><i class="dot" id="pf-dot" hidden></i></button>
+            <div class="pop pop-r" id="pf-pop" hidden role="dialog" aria-label="Filtriraj">
+              <b>Vrsta</b>
+              <label><input type="radio" name="pk" value="foto" checked> Fotografije</label>
+              <label><input type="radio" name="pk" value="video"> Videi</label>
+              <label><input type="radio" name="pk" value="sve"> Fotografije i videi</label>
+              <b>Godina</b>
+              <select id="py" aria-label="Godina"><option value="">Sve godine</option></select>
+            </div>
+          </div>
+          <div class="popw">
+            <button type="button" class="ibtn" id="ps-btn" aria-label="Poredaj" title="Poredaj" aria-expanded="false"><svg aria-hidden="true"><use href="#i-updown"/></svg></button>
+            <div class="pop pop-r" id="ps-pop" hidden role="dialog" aria-label="Poredaj">
+              <b>Poredaj</b>
+              <label><input type="radio" name="ps" value="" checked> Kako su u mapi</label>
+              <label><input type="radio" name="ps" value="new"> Najnovije prvo</label>
+              <label><input type="radio" name="ps" value="old"> Najstarije prvo</label>
+              <label><input type="radio" name="ps" value="name"> Po imenu A-Ž</label>
+            </div>
+          </div>
+        </div>
+      </div>
       <p id="photos-empty" class="muted">Još nema podataka. Odaberi mapu ili pogledaj primjer.</p>
       <div id="grid-all" class="grid"></div>
       <button id="grid-more" class="ghost" hidden>Prikaži još</button>
