@@ -376,7 +376,7 @@
     var extras = 0, saved = 0;
     state.groups.forEach(function (g) { extras += g.extras.length; saved += g.size * g.extras.length; });
     $('dupe-total').innerHTML = extras
-      ? '<b>' + extras + '</b> ' + (extras === 1 ? 'suvišna kopija' : 'suvišnih kopija') + ' u <b>' + state.groups.length + '</b> ' + (state.groups.length === 1 ? 'skupini' : 'skupina') + ' · ukupno <b>' + esc(S.humanSize(saved)) + '</b> zauzimaju kopije'
+      ? 'Ukupno <b>' + extras + '</b> ' + (extras === 1 ? 'suvišna kopija' : 'suvišnih kopija') + ', u <b>' + state.groups.length + '</b> ' + (state.groups.length === 1 ? 'skupini' : 'skupina') + '. Zauzimaju <b>' + esc(S.humanSize(saved)) + '</b>, a ako ih jednom sama obrišeš, toliko ćeš osloboditi.'
       : 'Nema duplikata.';
     var mk = $('main-folder');
     mk.innerHTML = '<option value="">Automatski (kraći naziv)</option>' + state.folders.map(function (g) { return '<option value="' + esc(g.key) + '">' + esc(g.name) + '</option>'; }).join('');
@@ -432,7 +432,7 @@
     out.appendChild(detail);
     var p = document.createElement('p');
     p.className = 'muted';
-    p.textContent = 'Uspoređuje se sadržaj, ne ime. Iste fotke u istoj mapi broje se jednom.';
+    p.textContent = 'Uspoređuje se sadržaj, ne ime. Ako ista fotka postoji dvaput u istoj mapi, ovdje se broji jednom, pa zbroj može biti manji od broja duplikata gore.';
     out.appendChild(p);
   }
 
