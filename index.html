@@ -254,6 +254,11 @@
         <p><b>Što je skupina?</b> Jedna fotka i sve njezine kopije. Ako ista fotka postoji dvaput, to je jedna skupina s dvije datoteke.</p>
         <p><b>Što znači "ostaje"?</b> U svakoj skupini jedna je kopija označena da ostaje, a ostale su "suvišne". To je samo oznaka za pregled. <b>Ništa se ne briše</b>, brisanje radiš ti sama kad želiš.</p>
       </div>
+      <div id="dupe-kind" class="dupe-kind" hidden>
+        <button type="button" class="chip-b" data-dk="sve" aria-pressed="true">Sve</button>
+        <button type="button" class="chip-b" data-dk="ista" aria-pressed="false">U istoj mapi</button>
+        <button type="button" class="chip-b" data-dk="razl" aria-pressed="false">U različitim mapama</button>
+      </div>
       <label id="main-wrap" class="mainpick" hidden>Glavna mapa (iz nje ostaje kopija) <select id="main-folder"></select></label>
       <p id="dupe-total" class="dupe-total"></p>
 

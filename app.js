@@ -662,6 +662,9 @@
   $('cmp-a').addEventListener('change', renderCompare);
   $('cmp-b').addEventListener('change', renderCompare);
 
+  var dupeKind = 'sve';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-dk]'), function (b) { b.addEventListener('click', function () { dupeKind = b.getAttribute('data-dk'); renderDupes(); }); });
+
   function renderDupes() {
     renderDupeSummary();
     var box = $('dupes');
@@ -669,7 +672,17 @@
     dupUrls = [];
     if (dupObserver) dupObserver.disconnect();
     box.innerHTML = '';
-    if (!state.groups.length) { box.innerHTML = '<p class="muted">Nisam našla duplikate.</p>'; return; }
+    if (!state.groups.length) { box.innerHTML = '<p class="muted">Nisam našla duplikate.</p>'; $('dupe-kind').hidden = true; return; }
+    var sameOf = function (g) { var d = dirOf(g.keep.path); return g.extras.every(function (x) { return dirOf(x.path) === d; }); };
+    var nSame = state.groups.filter(sameOf).length, nDiff = state.groups.length - nSame;
+    $('dupe-kind').hidden = false;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-dk]'), function (b) {
+      var k = b.getAttribute('data-dk');
+      b.textContent = (k === 'sve' ? 'Sve' : k === 'ista' ? 'U istoj mapi' : 'U različitim mapama') + ' (' + (k === 'sve' ? state.groups.length : k === 'ista' ? nSame : nDiff) + ')';
+      b.setAttribute('aria-pressed', dupeKind === k ? 'true' : 'false');
+    });
+    var shownGroups = state.groups.filter(function (g) { return dupeKind === 'sve' || (dupeKind === 'ista') === sameOf(g); });
+    if (!shownGroups.length) { box.innerHTML = '<p class="muted">Nema takvih duplikata.</p>'; return; }
     dupObserver = window.IntersectionObserver ? new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
@@ -677,12 +690,12 @@
         loadDupImg(en.target);
       });
     }, { rootMargin: '200px' }) : null;
-    state.groups.slice(0, 100).forEach(function (g) {
+    shownGroups.slice(0, 100).forEach(function (g) {
       var wrap = document.createElement('div');
       wrap.className = 'group';
       var head = document.createElement('div');
       head.className = 'gh';
-      head.innerHTML = esc(S.humanSize(g.size)) + ' · ' + (g.extras.length + 1) + ' kopije' + (g.approx ? ' · <em>vjerojatni duplikat</em>' : '');
+      head.innerHTML = (sameOf(g) ? '<span class="kind kind-same">u istoj mapi</span> ' : '<span class="kind kind-diff">u različitim mapama</span> ') + esc(S.humanSize(g.size)) + ' · ' + (g.extras.length + 1) + ' kopije' + (g.approx ? ' · <em>vjerojatni duplikat</em>' : '');
       wrap.appendChild(head);
       var row = document.createElement('div');
       row.className = 'pair';
@@ -716,7 +729,7 @@
       wrap.appendChild(row);
       box.appendChild(wrap);
     });
-    if (state.groups.length > 100) { var m = document.createElement('p'); m.className = 'muted'; m.textContent = 'Prikazano prvih 100 skupina. Cijeli popis je u CSV-u.'; box.appendChild(m); }
+    if (shownGroups.length > 100) { var m = document.createElement('p'); m.className = 'muted'; m.textContent = 'Prikazano prvih 100 skupina. Cijeli popis je u CSV-u.'; box.appendChild(m); }
   }
 
   async function loadDupImg(ph, bucket, fileOverride) {
