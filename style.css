@@ -676,3 +676,8 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 .kind { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; margin-right: 4px; }
 .kind-same { background: #dcecf8; color: #255a85; }
 .kind-diff { background: #e9dcf7; color: #5b3d99; }
+
+/* Padajući izbornici: strelica ima prostora i nije zalijepljena uz rub */
+select { -webkit-appearance: none; appearance: none; padding-right: 46px !important; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5 7 7l5.500-5.500' fill='none' stroke='%237a4fc0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important; background-position: right 20px center !important; background-size: 14px 9px !important; }

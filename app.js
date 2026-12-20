@@ -503,8 +503,13 @@
     var sel = [$('cmp-a'), $('cmp-b')];
     $('cmp').hidden = state.folders.length < 2;
     var keepA = sel[0].value, keepB = sel[1].value;
+    /* Glavna mapa je uvijek prva (Mapa A), ostale slijede istim redom kao gore. */
+    var ordered = state.folders.slice();
+    if (state.mainKey) ordered.sort(function (x, y) { return (y.key === state.mainKey) - (x.key === state.mainKey); });
+    if (state.mainKey && cmpMain !== state.mainKey) { keepA = state.mainKey; keepB = ''; }
+    cmpMain = state.mainKey || '';
     sel.forEach(function (el, n) {
-      el.innerHTML = state.folders.map(function (g) { return '<option value="' + esc(g.key) + '">' + esc(g.name) + ' (' + g.count + ')</option>'; }).join('');
+      el.innerHTML = ordered.map(function (g) { return '<option value="' + esc(g.key) + '">' + esc(g.name) + ' (' + g.count + ')</option>'; }).join('');
       var want = n === 0 ? keepA : keepB;
       if (want && Array.prototype.some.call(el.options, function (o) { return o.value === want; })) el.value = want;
       else el.selectedIndex = Math.min(n, state.folders.length - 1);
@@ -662,7 +667,7 @@
   $('cmp-a').addEventListener('change', renderCompare);
   $('cmp-b').addEventListener('change', renderCompare);
 
-  var dupeKind = 'sve';
+  var dupeKind = 'sve', cmpMain = '';
   Array.prototype.forEach.call(document.querySelectorAll('[data-dk]'), function (b) { b.addEventListener('click', function () { dupeKind = b.getAttribute('data-dk'); renderDupes(); }); });
 
   function renderDupes() {
