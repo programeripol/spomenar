@@ -573,7 +573,8 @@
     while (taken[nm.toLowerCase()]) nm = stem + '_' + (n++) + ext;
     return nm;
   }
-  function addCopyBar(box, list, dest) {
+  function addCopyBar(box, all, dest, sel) {
+    var chosen = function () { return all.filter(function (f) { return sel[f.path]; }); };
     var bar = document.createElement('div');
     bar.className = 'copybar';
     var msg = document.createElement('p');
@@ -581,7 +582,7 @@
     msg.setAttribute('aria-live', 'polite');
     var go = document.createElement('button');
     go.type = 'button'; go.className = 'primary';
-    go.textContent = 'Kopiraj ' + list.length + ' u ' + dest.name;
+    var upd = function () { var n = chosen().length; go.textContent = 'Kopiraj označene (' + n + ') u ' + dest.name; go.disabled = n === 0; };
     var ok = document.createElement('button');
     ok.type = 'button'; ok.className = 'primary'; ok.hidden = true; ok.textContent = 'Da, kopiraj';
     var no = document.createElement('button');
@@ -593,11 +594,12 @@
     refreshBtn.addEventListener('click', function () { refresh(); });
     go.addEventListener('click', function () {
       go.hidden = true; ok.hidden = false; no.hidden = false;
-      msg.textContent = 'Kopirat će se ' + list.length + ' datoteka u mapu ' + dest.name + '. Originali ostaju gdje jesu, ništa se ne briše ni ne prepisuje (ako ime već postoji, novoj se doda _2).';
+      msg.textContent = 'Kopirat će se ' + chosen().length + ' datoteka u mapu ' + dest.name + '. Originali ostaju gdje jesu, ništa se ne briše ni ne prepisuje (ako ime već postoji, novoj se doda _2).';
     });
     no.addEventListener('click', function () { go.hidden = false; ok.hidden = true; no.hidden = true; msg.textContent = ''; });
     ok.addEventListener('click', async function () {
       ok.hidden = true; no.hidden = true;
+      var list = chosen();
       msg.textContent = 'Čekam dopuštenje za pisanje…';
       if (!(await ensureWrite())) { msg.textContent = 'Dopuštenje za pisanje nije odobreno, pa se ništa nije kopiralo.'; go.hidden = false; return; }
       var dir;
@@ -626,8 +628,17 @@
       msg.textContent = 'Kopirano ' + done + ' od ' + list.length + (stopped ? ' (prekinuto)' : '') + ' u ' + dest.name + '.' + (failed.length ? ' Nije uspjelo: ' + failed.slice(0, 5).join(', ') + (failed.length > 5 ? ' i još ' + (failed.length - 5) : '') + '.' : '') + ' Klikni Osvježi za nove brojke.';
       notify('Kopirano ' + done + ' datoteka u ' + dest.name + '.');
     });
+    var all1 = document.createElement('button');
+    all1.type = 'button'; all1.textContent = 'Označi sve';
+    all1.addEventListener('click', function () { all.forEach(function (f) { sel[f.path] = true; }); box.querySelectorAll('.cp-sel').forEach(function (c) { c.checked = true; }); upd(); });
+    var none1 = document.createElement('button');
+    none1.type = 'button'; none1.textContent = 'Poništi odabir';
+    none1.addEventListener('click', function () { all.forEach(function (f) { sel[f.path] = false; }); box.querySelectorAll('.cp-sel').forEach(function (c) { c.checked = false; }); upd(); });
+    upd();
+    bar.appendChild(all1); bar.appendChild(none1);
     bar.appendChild(go); bar.appendChild(ok); bar.appendChild(no); bar.appendChild(stop); bar.appendChild(refreshBtn); bar.appendChild(msg);
     box.appendChild(bar);
+    return upd;
   }
 
   function showCmpList(box, list, label, dest) {
@@ -635,25 +646,45 @@
     dupUrls = [];
     box.innerHTML = '<h4>' + esc(label) + ' · ' + list.length + '</h4>';
     if (!list.length) { box.innerHTML += '<p class="muted">Ništa.</p>'; return; }
-    if (dest && !state.demo) addCopyBar(box, list, dest);
+    var sel = {}, upd = null;
+    list.forEach(function (f) { sel[f.path] = true; });
+    if (dest && !state.demo) upd = addCopyBar(box, list, dest, sel);
     var row = document.createElement('div');
     row.className = 'cmp-grid';
-    list.slice(0, 60).forEach(function (f) {
-      var card = document.createElement('figure');
-      card.className = 'dc';
-      var ph = document.createElement('div');
-      ph.className = 'dph';
-      ph.textContent = f.kind === 'video' ? '🎞️' : f.kind === 'foto' ? '🖼️' : '📄';
-      ph._file = f;
-      card.appendChild(ph);
-      var cap = document.createElement('figcaption');
-      cap.innerHTML = '<b>' + esc(baseOf(f.path)) + '</b><small>' + esc(S.humanSize(f.size)) + '</small>';
-      card.appendChild(cap);
-      row.appendChild(card);
-      if (isThumb(f)) loadDupImg(ph);
-    });
     box.appendChild(row);
-    if (list.length > 60) { var m = document.createElement('p'); m.className = 'muted'; m.textContent = 'Prikazano prvih 60 od ' + list.length + '.'; box.appendChild(m); }
+    var more = document.createElement('button');
+    more.type = 'button'; more.className = 'ghost';
+    box.appendChild(more);
+    var shown = 0;
+    function addMore() {
+      list.slice(shown, shown + 60).forEach(function (f) {
+        var card = document.createElement('figure');
+        card.className = 'dc';
+        var ph = document.createElement('div');
+        ph.className = 'dph';
+        ph.textContent = f.kind === 'video' ? '🎞️' : f.kind === 'foto' ? '🖼️' : '📄';
+        ph._file = f;
+        card.appendChild(ph);
+        if (upd) {
+          var cb = document.createElement('input');
+          cb.type = 'checkbox'; cb.className = 'cp-sel'; cb.checked = !!sel[f.path];
+          cb.setAttribute('aria-label', 'Kopiraj ' + baseOf(f.path));
+          cb.addEventListener('change', function () { sel[f.path] = cb.checked; upd(); });
+          card.appendChild(cb);
+        }
+        var cap = document.createElement('figcaption');
+        cap.innerHTML = '<b>' + esc(baseOf(f.path)) + '</b><small>' + esc(S.humanSize(f.size)) + '</small>';
+        card.appendChild(cap);
+        row.appendChild(card);
+        if (f.kind === 'video' && f.handle) putThumb(ph, f);
+        else if (isThumb(f)) loadDupImg(ph);
+      });
+      shown = Math.min(list.length, shown + 60);
+      more.hidden = shown >= list.length;
+      more.textContent = 'Prikaži još (' + (list.length - shown) + ')';
+    }
+    more.addEventListener('click', addMore);
+    addMore();
   }
 
   $('main-folder').addEventListener('change', function () {
