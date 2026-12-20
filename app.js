@@ -57,6 +57,7 @@
   function show(view) {
     Array.prototype.forEach.call(document.querySelectorAll('.view'), function (v) { v.hidden = v.id !== 'view-' + view; });
     if (view === 'photos') renderGrid('grid-all', state.gridShown, true);
+    if (view === 'timeline') renderTimeline();
     Array.prototype.forEach.call(document.querySelectorAll('.tabbar button, .side button[data-go]'), function (b) {
       if (b.getAttribute('data-go') === view) b.setAttribute('aria-current', 'page');
       else b.removeAttribute('aria-current');
@@ -554,11 +555,11 @@
     if (state.groups.length > 100) { var m = document.createElement('p'); m.className = 'muted'; m.textContent = 'Prikazano prvih 100 skupina. Cijeli popis je u CSV-u.'; box.appendChild(m); }
   }
 
-  async function loadDupImg(ph) {
+  async function loadDupImg(ph, bucket) {
     try {
       var file = await ph._file.handle.getFile();
       var url = URL.createObjectURL(file);
-      dupUrls.push(url);
+      (bucket || dupUrls).push(url);
       var img = document.createElement('img');
       img.alt = '';
       img.decoding = 'async';
@@ -882,6 +883,105 @@
         }).catch(function () {});
       }
     });
+  }
+
+  /* Vremenska crta: godine i mjeseci, najnovije prvo. */
+  var MJESECI = ['siječanj', 'veljača', 'ožujak', 'travanj', 'svibanj', 'lipanj', 'srpanj', 'kolovoz', 'rujan', 'listopad', 'studeni', 'prosinac'];
+  var tlUrls = [];
+  var tlObserver = null;
+  $('tl-mod').addEventListener('change', renderTimeline);
+
+  function renderTimeline() {
+    tlUrls.forEach(function (u) { URL.revokeObjectURL(u); });
+    tlUrls = [];
+    if (tlObserver) tlObserver.disconnect();
+    var body = $('tl-body'), yearsBar = $('tl-years');
+    body.innerHTML = ''; yearsBar.innerHTML = '';
+    var withMod = $('tl-mod').checked;
+    var media = state.files.filter(function (f) { return f.kind === 'foto' || f.kind === 'video'; });
+    if (!media.length) { body.innerHTML = '<p class="muted">Još nema podataka. Odaberi mapu na Početnoj.</p>'; return; }
+    var dated = [], undated = 0, byYM = {};
+    media.forEach(function (f) {
+      var ok = f.date && (S.knownCaptureDate(f) || withMod);
+      if (!ok) { undated++; return; }
+      dated.push(f);
+      var key = f.date.y * 100 + f.date.m;
+      (byYM[key] = byYM[key] || []).push(f);
+    });
+    tlObserver = window.IntersectionObserver ? new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        tlObserver.unobserve(en.target);
+        en.target._fill();
+      });
+    }, { rootMargin: '300px' }) : null;
+    var keys = Object.keys(byYM).map(Number).sort(function (a, b) { return b - a; });
+    var years = {};
+    keys.forEach(function (k) { var y = Math.floor(k / 100); (years[y] = years[y] || []).push(k); });
+    Object.keys(years).sort(function (a, b) { return b - a; }).forEach(function (y) {
+      var total = years[y].reduce(function (n, k) { return n + byYM[k].length; }, 0);
+      var jump = document.createElement('a');
+      jump.href = '#tl-y' + y; jump.className = 'chip'; jump.textContent = y + ' · ' + total;
+      jump.addEventListener('click', function (e) { e.preventDefault(); var t = document.getElementById('tl-y' + y); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      yearsBar.appendChild(jump);
+      var sec = document.createElement('section');
+      sec.className = 'tl-year'; sec.id = 'tl-y' + y;
+      sec.innerHTML = '<h3>' + y + ' <small>· ' + total + '</small></h3>';
+      years[y].forEach(function (k) {
+        var list = byYM[k].slice().sort(function (a, b) { return (a.date.d - b.date.d) || (a.date.hh - b.date.hh) || (a.date.mm - b.date.mm) || (a.path < b.path ? -1 : 1); });
+        var m = k % 100;
+        var blk = document.createElement('div');
+        blk.className = 'tl-month';
+        var h = document.createElement('h4');
+        h.textContent = MJESECI[m - 1] + ' ';
+        var cnt = document.createElement('small'); cnt.textContent = '· ' + list.length; h.appendChild(cnt);
+        blk.appendChild(h);
+        var row = document.createElement('div');
+        row.className = 'tl-row';
+        blk.appendChild(row);
+        var more = null, shown = 0, STEP = 24;
+        function fill() {
+          var next = list.slice(shown, shown + STEP);
+          next.forEach(function (f, j) {
+            var idx = shown + j;
+            var card = document.createElement('div');
+            card.className = 'tl-cell';
+            card.title = f.path + ' · ' + f.date.d + '. ' + f.date.m + '. ' + f.date.y + '.';
+            if (isThumb(f)) card.classList.add('zoomable');
+            card.textContent = f.kind === 'video' ? '🎞️' : '🖼️';
+            card._file = f;
+            card.tabIndex = 0;
+            card.setAttribute('role', 'button');
+            card.setAttribute('aria-label', 'Otvori ' + f.name);
+            var open = function () { lb.list = list; openLb(idx, card); };
+            card.addEventListener('click', open);
+            card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+            row.appendChild(card);
+            if (isThumb(f)) loadDupImg(card, tlUrls);
+          });
+          shown += next.length;
+          if (more) more.remove();
+          if (shown < list.length) {
+            more = document.createElement('button');
+            more.className = 'ghost'; more.type = 'button';
+            more.textContent = 'Prikaži još (' + (list.length - shown) + ')';
+            more.addEventListener('click', fill);
+            blk.appendChild(more);
+          } else more = null;
+        }
+        blk._fill = fill;
+        sec.appendChild(blk);
+        if (tlObserver) tlObserver.observe(blk); else fill();
+      });
+      body.appendChild(sec);
+    });
+    if (!dated.length) body.innerHTML = '<p class="muted">Nijedna datoteka nema poznat datum snimanja. Uključi datum izmjene iznad da ih ipak vidiš.</p>';
+    if (undated) {
+      var u = document.createElement('p');
+      u.className = 'muted';
+      u.textContent = 'Bez datuma: ' + undated + ' datoteka (nisu na crti).';
+      body.appendChild(u);
+    }
   }
 
   /* Pregled fotografije preko cijelog ekrana s listanjem */

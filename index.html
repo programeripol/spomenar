@@ -48,7 +48,7 @@
       <button data-go="dupes"><svg><use href="#i-dupes"/></svg><span>Duplikati</span></button>
       <hr>
       <button disabled title="Uskoro"><svg><use href="#i-people"/></svg><span>Ljudi i ljubimci</span><small>uskoro</small></button>
-      <button disabled title="Uskoro"><svg><use href="#i-calendar"/></svg><span>Vremenska crta</span><small>uskoro</small></button>
+      <button data-go="timeline"><svg><use href="#i-calendar"/></svg><span>Vremenska crta</span></button>
       <button disabled title="Uskoro"><svg><use href="#i-tag"/></svg><span>Oznake</span><small>uskoro</small></button>
     </nav>
     <img class="st side-lav" src="img/lavanda-a.png" alt="" aria-hidden="true">
@@ -108,6 +108,7 @@
           <button class="tile t-lilac" data-go="folders"><svg><use href="#i-doc"/></svg><b>Dokumenti</b><span id="n-doc">0</span></button>
           <button class="tile t-mint" data-go="folders"><svg><use href="#i-folder"/></svg><b>Mape</b><span id="n-folders">0</span></button>
           <button class="tile t-peach" data-go="dupes"><svg><use href="#i-copy"/></svg><b>Duplikati</b><span id="n-dupes">0</span></button>
+          <button class="tile t-yellow" data-go="timeline"><svg><use href="#i-calendar"/></svg><b>Vremenska crta</b><span>po datumu</span></button>
         </div>
         <div id="notes" class="notes"></div>
       </div>
@@ -140,6 +141,14 @@
       <p id="photos-empty" class="muted">Još nema podataka. Odaberi mapu ili pogledaj primjer.</p>
       <div id="grid-all" class="grid"></div>
       <button id="grid-more" class="ghost" hidden>Prikaži još</button>
+    </section>
+
+    <section id="view-timeline" class="view" hidden>
+      <h2 class="section">Vremenska crta</h2>
+      <p class="muted">Fotke i videi poredani po datumu snimanja (iz same datoteke ili iz imena).</p>
+      <label class="tl-opt"><input type="checkbox" id="tl-mod"> Uključi i datum izmjene datoteke (manje pouzdano)</label>
+      <div id="tl-years" class="tl-years"></div>
+      <div id="tl-body"></div>
     </section>
 
     <!-- PLAN -->
