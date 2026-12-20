@@ -407,7 +407,98 @@
 
   var dupUrls = [];
   var dupObserver = null;
+
+  function identOf(f) { return f.key ? f.key : 'p:' + f.path; }
+
+  function renderDupeSummary() {
+    var extras = 0, saved = 0;
+    state.groups.forEach(function (g) { extras += g.extras.length; saved += g.size * g.extras.length; });
+    $('dupe-total').innerHTML = extras
+      ? '<b>' + extras + '</b> ' + (extras === 1 ? 'suvišna kopija' : 'suvišnih kopija') + ' u <b>' + state.groups.length + '</b> ' + (state.groups.length === 1 ? 'skupini' : 'skupina') + ' · ukupno <b>' + esc(S.humanSize(saved)) + '</b> zauzimaju kopije'
+      : 'Nema duplikata.';
+    var sel = [$('cmp-a'), $('cmp-b')];
+    $('cmp').hidden = state.folders.length < 2;
+    var keepA = sel[0].value, keepB = sel[1].value;
+    sel.forEach(function (el, n) {
+      el.innerHTML = state.folders.map(function (g) { return '<option value="' + esc(g.key) + '">' + esc(g.name) + ' (' + g.count + ')</option>'; }).join('');
+      var want = n === 0 ? keepA : keepB;
+      if (want && Array.prototype.some.call(el.options, function (o) { return o.value === want; })) el.value = want;
+      else el.selectedIndex = Math.min(n, state.folders.length - 1);
+    });
+    renderCompare();
+  }
+
+  function renderCompare() {
+    var out = $('cmp-out');
+    out.innerHTML = '';
+    if ($('cmp').hidden) return;
+    var ka = $('cmp-a').value, kb = $('cmp-b').value;
+    if (ka === kb) { out.innerHTML = '<p class="muted">Odaberi dvije različite mape.</p>'; return; }
+    var fa = state.files.filter(function (f) { return S.folderOf(f.path) === ka; });
+    var fb = state.files.filter(function (f) { return S.folderOf(f.path) === kb; });
+    var ia = {}, ib = {};
+    fa.forEach(function (f) { (ia[identOf(f)] = ia[identOf(f)] || []).push(f); });
+    fb.forEach(function (f) { (ib[identOf(f)] = ib[identOf(f)] || []).push(f); });
+    var both = [], onlyA = [], onlyB = [];
+    Object.keys(ia).forEach(function (k) { (ib[k] ? both : onlyA).push(ia[k][0]); });
+    Object.keys(ib).forEach(function (k) { if (!ia[k]) onlyB.push(ib[k][0]); });
+    var nameA = $('cmp-a').selectedOptions[0].textContent.replace(/ \(\d+\)$/, '');
+    var nameB = $('cmp-b').selectedOptions[0].textContent.replace(/ \(\d+\)$/, '');
+    var parts = [
+      { id: 'both', label: 'Iste u obje mape', n: both.length, list: both, cls: 't-mint' },
+      { id: 'a', label: 'Samo u ' + nameA, n: onlyA.length, list: onlyA, cls: 't-yellow' },
+      { id: 'b', label: 'Samo u ' + nameB, n: onlyB.length, list: onlyB, cls: 't-lilac' }
+    ];
+    var tiles = document.createElement('div');
+    tiles.className = 'cmp-tiles';
+    var detail = document.createElement('div');
+    detail.className = 'cmp-detail';
+    parts.forEach(function (pt) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tile ' + pt.cls;
+      b.innerHTML = '<b>' + esc(pt.label) + '</b><span>' + pt.n + '</span>';
+      b.addEventListener('click', function () { showCmpList(detail, pt.list, pt.label); });
+      tiles.appendChild(b);
+    });
+    out.appendChild(tiles);
+    out.appendChild(detail);
+    var p = document.createElement('p');
+    p.className = 'muted';
+    p.textContent = 'Uspoređuje se sadržaj, ne ime. Iste fotke u istoj mapi broje se jednom.';
+    out.appendChild(p);
+  }
+
+  function showCmpList(box, list, label) {
+    dupUrls.forEach(function (u) { URL.revokeObjectURL(u); });
+    dupUrls = [];
+    box.innerHTML = '<h4>' + esc(label) + ' · ' + list.length + '</h4>';
+    if (!list.length) { box.innerHTML += '<p class="muted">Ništa.</p>'; return; }
+    var row = document.createElement('div');
+    row.className = 'cmp-grid';
+    list.slice(0, 60).forEach(function (f) {
+      var card = document.createElement('figure');
+      card.className = 'dc';
+      var ph = document.createElement('div');
+      ph.className = 'dph';
+      ph.textContent = f.kind === 'video' ? '🎞️' : f.kind === 'foto' ? '🖼️' : '📄';
+      ph._file = f;
+      card.appendChild(ph);
+      var cap = document.createElement('figcaption');
+      cap.innerHTML = '<b>' + esc(baseOf(f.path)) + '</b><small>' + esc(S.humanSize(f.size)) + '</small>';
+      card.appendChild(cap);
+      row.appendChild(card);
+      if (isThumb(f)) loadDupImg(ph);
+    });
+    box.appendChild(row);
+    if (list.length > 60) { var m = document.createElement('p'); m.className = 'muted'; m.textContent = 'Prikazano prvih 60 od ' + list.length + '.'; box.appendChild(m); }
+  }
+
+  $('cmp-a').addEventListener('change', renderCompare);
+  $('cmp-b').addEventListener('change', renderCompare);
+
   function renderDupes() {
+    renderDupeSummary();
     var box = $('dupes');
     dupUrls.forEach(function (u) { URL.revokeObjectURL(u); });
     dupUrls = [];

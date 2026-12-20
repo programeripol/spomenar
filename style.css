@@ -305,3 +305,16 @@ body.dragging .drop { background: #ffe1d9; border-color: #e2604f; }
 .dc-extra .tag { background: #fde4dc; color: #a3402f; }
 @media (max-width: 600px) { .dc { flex-basis: 160px; } .dph { height: 130px; } }
 .dph.zoomable { cursor: zoom-in; }
+
+.dupe-total { font-size: 1.05rem; margin: 6px 0 14px; padding: 10px 14px; background: #fff1ec; border-radius: 14px; }
+.cmp { background: #fff; border-radius: 18px; padding: 14px 16px; margin: 0 0 18px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.cmp h3 { margin: 0 0 10px; font-family: Georgia, "Times New Roman", serif; }
+.cmp-pick { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.cmp-pick label { display: grid; gap: 4px; font-size: .85rem; color: var(--muted); flex: 1 1 200px; min-width: 0; }
+.cmp-pick select { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid #e6d9d0; background: #fffaf6; color: var(--ink); min-width: 0; }
+.cmp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.cmp-tiles .tile { cursor: pointer; }
+.cmp-detail h4 { margin: 14px 0 8px; }
+.cmp-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.cmp-grid .dc { flex: 0 0 150px; }
+.cmp-grid .dph { height: 110px; }

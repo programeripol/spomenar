@@ -174,6 +174,17 @@
     <section id="view-dupes" class="view" hidden>
       <h2 class="section">Duplikati</h2>
       <p class="muted">Isti sadržaj, bez obzira na ime. Od svake skupine ostaje jedna kopija (s najkraćim putem). Ništa se ne briše.</p>
+      <p id="dupe-total" class="dupe-total"></p>
+
+      <div class="cmp" id="cmp" hidden>
+        <h3>Usporedi dvije mape</h3>
+        <div class="cmp-pick">
+          <label>Mapa A <select id="cmp-a"></select></label>
+          <label>Mapa B <select id="cmp-b"></select></label>
+        </div>
+        <div id="cmp-out"></div>
+      </div>
+
       <div id="dupes"></div>
     </section>
   </main>
