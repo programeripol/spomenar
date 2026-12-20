@@ -290,3 +290,17 @@ body.dragging .drop { background: #ffe1d9; border-color: #e2604f; }
 .qx { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.85); color: var(--ink); font-size: 1.1rem; line-height: 1; display: grid; place-items: center; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
 .qx:hover { background: #fff; color: #b3382b; }
 @media (min-width: 960px) { .qw { flex: none; } }
+
+.pair { display: flex; gap: 12px; overflow-x: auto; padding: 4px 0 6px; }
+.dc { margin: 0; flex: 0 0 220px; max-width: 100%; background: #fff; border-radius: 14px; padding: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.08); border: 2px solid transparent; }
+.dc-keep { border-color: #8fc79a; }
+.dc-extra { border-color: #f0b8a6; }
+.dph { height: 180px; border-radius: 10px; background: #f4eee8; display: grid; place-items: center; font-size: 2.2rem; overflow: hidden; }
+.dph img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.dc figcaption { display: grid; gap: 2px; padding: 8px 2px 2px; min-width: 0; }
+.dc figcaption b { font-size: .85rem; overflow-wrap: anywhere; }
+.dc figcaption small { color: var(--muted); overflow-wrap: anywhere; }
+.dc .tag { justify-self: start; font-size: .72rem; font-weight: 700; border-radius: 999px; padding: 1px 9px; }
+.dc-keep .tag { background: #dff0e2; color: #2d6a3b; }
+.dc-extra .tag { background: #fde4dc; color: #a3402f; }
+@media (max-width: 600px) { .dc { flex-basis: 160px; } .dph { height: 130px; } }

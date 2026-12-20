@@ -405,14 +405,63 @@
     } catch (e) { /* ostaje ikona */ }
   }
 
+  var dupUrls = [];
+  var dupObserver = null;
   function renderDupes() {
-    if (!state.groups.length) { $('dupes').innerHTML = '<p class="muted">Nisam našla duplikate.</p>'; return; }
-    $('dupes').innerHTML = state.groups.slice(0, 100).map(function (g) {
-      return '<div class="group"><div class="gh">' + esc(S.humanSize(g.size)) + ' · ' + (g.extras.length + 1) + ' kopije' +
-        (g.approx ? ' · <em>vjerojatni duplikat</em>' : '') + '</div>' +
-        '<div class="keep">ostaje: ' + esc(g.keep.path) + '</div>' +
-        g.extras.map(function (x) { return '<div class="extra">duplikat: ' + esc(x.path) + '</div>'; }).join('') + '</div>';
-    }).join('') + (state.groups.length > 100 ? '<p class="muted">Prikazano prvih 100 skupina. Cijeli popis je u CSV-u.</p>' : '');
+    var box = $('dupes');
+    dupUrls.forEach(function (u) { URL.revokeObjectURL(u); });
+    dupUrls = [];
+    if (dupObserver) dupObserver.disconnect();
+    box.innerHTML = '';
+    if (!state.groups.length) { box.innerHTML = '<p class="muted">Nisam našla duplikate.</p>'; return; }
+    dupObserver = window.IntersectionObserver ? new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        dupObserver.unobserve(en.target);
+        loadDupImg(en.target);
+      });
+    }, { rootMargin: '200px' }) : null;
+    state.groups.slice(0, 100).forEach(function (g) {
+      var wrap = document.createElement('div');
+      wrap.className = 'group';
+      var head = document.createElement('div');
+      head.className = 'gh';
+      head.innerHTML = esc(S.humanSize(g.size)) + ' · ' + (g.extras.length + 1) + ' kopije' + (g.approx ? ' · <em>vjerojatni duplikat</em>' : '');
+      wrap.appendChild(head);
+      var row = document.createElement('div');
+      row.className = 'pair';
+      [[g.keep, 'ostaje']].concat(g.extras.map(function (x) { return [x, 'duplikat']; })).forEach(function (pr) {
+        var f = pr[0], role = pr[1];
+        var card = document.createElement('figure');
+        card.className = 'dc ' + (role === 'ostaje' ? 'dc-keep' : 'dc-extra');
+        var ph = document.createElement('div');
+        ph.className = 'dph';
+        ph.textContent = f.kind === 'video' ? '🎞️' : f.kind === 'foto' ? '🖼️' : '📄';
+        ph._file = f;
+        card.appendChild(ph);
+        var cap = document.createElement('figcaption');
+        cap.innerHTML = '<span class="tag">' + role + '</span><b>' + esc(baseOf(f.path)) + '</b><small>' + esc(dirOf(f.path).replace(/\/$/, '') || '(glavna mapa)') + '</small>';
+        card.appendChild(cap);
+        row.appendChild(card);
+        if (isThumb(f)) { if (dupObserver) dupObserver.observe(ph); else loadDupImg(ph); }
+      });
+      wrap.appendChild(row);
+      box.appendChild(wrap);
+    });
+    if (state.groups.length > 100) { var m = document.createElement('p'); m.className = 'muted'; m.textContent = 'Prikazano prvih 100 skupina. Cijeli popis je u CSV-u.'; box.appendChild(m); }
+  }
+
+  async function loadDupImg(ph) {
+    try {
+      var file = await ph._file.handle.getFile();
+      var url = URL.createObjectURL(file);
+      dupUrls.push(url);
+      var img = document.createElement('img');
+      img.alt = '';
+      img.decoding = 'async';
+      img.src = url;
+      img.addEventListener('load', function () { ph.textContent = ''; ph.appendChild(img); });
+    } catch (e) { /* ostaje ikona */ }
   }
 
   function inFolder(row) {
