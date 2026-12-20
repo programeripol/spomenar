@@ -225,7 +225,7 @@
   function targetPath(entry) { return dirOf(entry.path) + newName(entry); }
 
   /* Grupira datoteke s istim sadržajem. Svaka datoteka mora imati .key (hash ili null). */
-  function groupDuplicates(files) {
+  function groupDuplicates(files, mainKey) {
     var map = {};
     files.forEach(function (f) {
       if (!f.key) return;
@@ -235,7 +235,10 @@
     Object.keys(map).forEach(function (k) {
       var arr = map[k];
       if (arr.length < 2) return;
-      arr.sort(function (a, b) { return a.path.length - b.path.length || (a.path < b.path ? -1 : 1); });
+      arr.sort(function (a, b) {
+        if (mainKey) { var ma = folderOf(a.path) === mainKey ? 0 : 1, mb = folderOf(b.path) === mainKey ? 0 : 1; if (ma !== mb) return ma - mb; }
+        return a.path.length - b.path.length || (a.path < b.path ? -1 : 1);
+      });
       groups.push({ key: k, keep: arr[0], extras: arr.slice(1), size: arr[0].size, approx: !!arr[0].approx });
     });
     groups.sort(function (a, b) { return b.size * b.extras.length - a.size * a.extras.length; });

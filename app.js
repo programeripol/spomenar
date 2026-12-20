@@ -160,7 +160,7 @@
   setupDrop();
 
   function finish(folderName) {
-    state.groups = S.groupDuplicates(state.files);
+    state.groups = S.groupDuplicates(state.files, state.mainKey);
     state.plan = S.buildPlan(state.files, state.groups, state.roots.length === 1 ? state.roots[0].name : '');
     state.folders = S.groupByFolder(state.files, folderName);
     state.byPath = {};
@@ -378,6 +378,11 @@
     $('dupe-total').innerHTML = extras
       ? '<b>' + extras + '</b> ' + (extras === 1 ? 'suvišna kopija' : 'suvišnih kopija') + ' u <b>' + state.groups.length + '</b> ' + (state.groups.length === 1 ? 'skupini' : 'skupina') + ' · ukupno <b>' + esc(S.humanSize(saved)) + '</b> zauzimaju kopije'
       : 'Nema duplikata.';
+    var mk = $('main-folder');
+    mk.innerHTML = '<option value="">Automatski (kraći naziv)</option>' + state.folders.map(function (g) { return '<option value="' + esc(g.key) + '">' + esc(g.name) + '</option>'; }).join('');
+    mk.value = state.mainKey || '';
+    if (mk.value !== (state.mainKey || '')) { state.mainKey = ''; mk.value = ''; }
+    $('main-wrap').hidden = state.folders.length < 2;
     var sel = [$('cmp-a'), $('cmp-b')];
     $('cmp').hidden = state.folders.length < 2;
     var keepA = sel[0].value, keepB = sel[1].value;
@@ -525,6 +530,14 @@
     if (list.length > 60) { var m = document.createElement('p'); m.className = 'muted'; m.textContent = 'Prikazano prvih 60 od ' + list.length + '.'; box.appendChild(m); }
   }
 
+  $('main-folder').addEventListener('change', function () {
+    state.mainKey = this.value;
+    state.groups = S.groupDuplicates(state.files, state.mainKey);
+    state.plan = S.buildPlan(state.files, state.groups, state.roots.length === 1 ? state.roots[0].name : '');
+    state.planBy = {};
+    state.plan.forEach(function (r) { state.planBy[r.from] = r; });
+    renderDupes();
+  });
   $('cmp-a').addEventListener('change', renderCompare);
   $('cmp-b').addEventListener('change', renderCompare);
 

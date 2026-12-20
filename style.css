@@ -649,3 +649,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 .copybar button { border: 0; border-radius: 999px; padding: 9px 18px; font-weight: 700; background: #efe7f6; color: #4b3470; cursor: pointer; }
 .copybar button.primary { background: var(--purple); color: #fff; }
 .copymsg { flex: 1 1 100%; margin: 0; }
+
+.mainpick { display: grid; gap: 4px; margin: 0 0 12px; max-width: 420px; font-size: .85rem; color: var(--muted); }
+.mainpick select { font: inherit; padding: 10px 12px; border-radius: 14px; border: 1px solid #e5d5c8; background: #fff8f2; color: var(--ink); }
