@@ -408,8 +408,8 @@
     var nameB = $('cmp-b').selectedOptions[0].textContent.replace(/ \(\d+\)$/, '');
     var parts = [
       { id: 'both', label: 'Iste u obje mape', n: both.length, list: both, cls: 't-mint' },
-      { id: 'a', label: 'Samo u ' + nameA, n: onlyA.length, list: onlyA, cls: 't-yellow' },
-      { id: 'b', label: 'Samo u ' + nameB, n: onlyB.length, list: onlyB, cls: 't-lilac' }
+      { id: 'a', label: 'Samo u ' + nameA, n: onlyA.length, list: onlyA, cls: 't-yellow', dest: { key: kb, name: nameB } },
+      { id: 'b', label: 'Samo u ' + nameB, n: onlyB.length, list: onlyB, cls: 't-lilac', dest: { key: ka, name: nameA } }
     ];
     var tiles = document.createElement('div');
     tiles.className = 'cmp-tiles';
@@ -420,7 +420,7 @@
       b.type = 'button';
       b.className = 'tile ' + pt.cls;
       b.innerHTML = '<b>' + esc(pt.label) + '</b><span>' + pt.n + '</span>';
-      b.addEventListener('click', function () { showCmpList(detail, pt.list, pt.label); });
+      b.addEventListener('click', function () { showCmpList(detail, pt.list, pt.label, pt.dest); });
       tiles.appendChild(b);
     });
     out.appendChild(tiles);
@@ -431,11 +431,80 @@
     out.appendChild(p);
   }
 
-  function showCmpList(box, list, label) {
+  /* Kopiranje u drugu mapu: samo stvara NOVE datoteke. Ništa se ne briše, ne prepisuje i ne mijenja u izvoru. */
+  async function dirForKey(key) {
+    if (state.roots.length > 1) {
+      var r = state.roots.filter(function (x) { return x.name === key; })[0];
+      return r ? r.dir : null;
+    }
+    var root = state.roots[0].dir;
+    return key ? root.getDirectoryHandle(key) : root;
+  }
+  function freeName(name, taken) {
+    var dot = name.lastIndexOf('.'), stem = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : '';
+    var n = 2, nm = name;
+    while (taken[nm.toLowerCase()]) nm = stem + '_' + (n++) + ext;
+    return nm;
+  }
+  function addCopyBar(box, list, dest) {
+    var bar = document.createElement('div');
+    bar.className = 'copybar';
+    var msg = document.createElement('p');
+    msg.className = 'muted copymsg';
+    msg.setAttribute('aria-live', 'polite');
+    var go = document.createElement('button');
+    go.type = 'button'; go.className = 'primary';
+    go.textContent = 'Kopiraj ' + list.length + ' u ' + dest.name;
+    var ok = document.createElement('button');
+    ok.type = 'button'; ok.className = 'primary'; ok.hidden = true; ok.textContent = 'Da, kopiraj';
+    var no = document.createElement('button');
+    no.type = 'button'; no.hidden = true; no.textContent = 'Odustani';
+    var stop = document.createElement('button');
+    stop.type = 'button'; stop.hidden = true; stop.textContent = 'Prekini';
+    go.addEventListener('click', function () {
+      go.hidden = true; ok.hidden = false; no.hidden = false;
+      msg.textContent = 'Kopirat će se ' + list.length + ' datoteka u mapu ' + dest.name + '. Originali ostaju gdje jesu, ništa se ne briše ni ne prepisuje (ako ime već postoji, novoj se doda _2).';
+    });
+    no.addEventListener('click', function () { go.hidden = false; ok.hidden = true; no.hidden = true; msg.textContent = ''; });
+    ok.addEventListener('click', async function () {
+      ok.hidden = true; no.hidden = true;
+      msg.textContent = 'Čekam dopuštenje za pisanje…';
+      if (!(await ensureWrite())) { msg.textContent = 'Dopuštenje za pisanje nije odobreno, pa se ništa nije kopiralo.'; go.hidden = false; return; }
+      var dir;
+      try { dir = await dirForKey(dest.key); } catch (e) { dir = null; }
+      if (!dir) { msg.textContent = 'Ne mogu otvoriti ciljnu mapu.'; go.hidden = false; return; }
+      var taken = {};
+      try { for await (var ent of dir.values()) taken[ent.name.toLowerCase()] = 1; } catch (e) { /* nastavi */ }
+      var done = 0, failed = [], stopped = false;
+      stop.hidden = false;
+      stop.onclick = function () { stopped = true; stop.hidden = true; };
+      for (var i = 0; i < list.length; i++) {
+        if (stopped) break;
+        var f = list[i], nm = freeName(baseOf(f.path), taken);
+        msg.textContent = 'Kopiram ' + (i + 1) + ' od ' + list.length + '…';
+        try {
+          var file = await f.handle.getFile();
+          var fh = await dir.getFileHandle(nm, { create: true });
+          var w = await fh.createWritable();
+          await file.stream().pipeTo(w);
+          taken[nm.toLowerCase()] = 1;
+          done++;
+        } catch (e) { failed.push(baseOf(f.path)); }
+      }
+      stop.hidden = true;
+      msg.textContent = 'Kopirano ' + done + ' od ' + list.length + (stopped ? ' (prekinuto)' : '') + ' u ' + dest.name + '.' + (failed.length ? ' Nije uspjelo: ' + failed.slice(0, 5).join(', ') + (failed.length > 5 ? ' i još ' + (failed.length - 5) : '') + '.' : '') + ' Za nove brojke ponovno dodaj mape.';
+      notify('Kopirano ' + done + ' datoteka u ' + dest.name + '.');
+    });
+    bar.appendChild(go); bar.appendChild(ok); bar.appendChild(no); bar.appendChild(stop); bar.appendChild(msg);
+    box.appendChild(bar);
+  }
+
+  function showCmpList(box, list, label, dest) {
     dupUrls.forEach(function (u) { URL.revokeObjectURL(u); });
     dupUrls = [];
     box.innerHTML = '<h4>' + esc(label) + ' · ' + list.length + '</h4>';
     if (!list.length) { box.innerHTML += '<p class="muted">Ništa.</p>'; return; }
+    if (dest && !state.demo) addCopyBar(box, list, dest);
     var row = document.createElement('div');
     row.className = 'cmp-grid';
     list.slice(0, 60).forEach(function (f) {

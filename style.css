@@ -644,3 +644,8 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 .hact .ibtn img.n, .hact .ibtn img.h { position: absolute; inset: 0; width: 50px; height: 50px; margin: auto; translate: none; }
 .hact .ibtn img.h { transform: none; }
 #bell img.h { transform: translate(-4px, 0) scale(.9) !important; }
+
+.copybar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+.copybar button { border: 0; border-radius: 999px; padding: 9px 18px; font-weight: 700; background: #efe7f6; color: #4b3470; cursor: pointer; }
+.copybar button.primary { background: var(--purple); color: #fff; }
+.copymsg { flex: 1 1 100%; margin: 0; }
