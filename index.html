@@ -88,6 +88,13 @@
     <p class="top-note">Fotografije, dokumenti i najljepše uspomene na jednom mjestu.</p>
   </header>
 
+  <div class="kindbar chips" id="kindbar" role="group" aria-label="Vrsta datoteka" hidden>
+    <button type="button" class="chip-b on" data-gk="sve" aria-pressed="true">Sve</button>
+    <button type="button" class="chip-b" data-gk="foto" aria-pressed="false">Fotografije</button>
+    <button type="button" class="chip-b" data-gk="video" aria-pressed="false">Videi</button>
+    <button type="button" class="chip-b" data-gk="doc" aria-pressed="false">Dokumenti i ostalo</button>
+  </div>
+
   <main>
     <!-- POČETNA -->
     <section id="view-home" class="view">
@@ -143,12 +150,6 @@
           <h2 class="section">Mape</h2>
           <div id="quick" class="quick"></div>
           <h2 class="section">Sadržaj <small id="home-count"></small></h2>
-          <div class="chips" id="home-chips" role="tablist">
-            <button class="chip-b on" data-k="sve">Sve</button>
-            <button class="chip-b" data-k="foto">Fotografije</button>
-            <button class="chip-b" data-k="video">Videi</button>
-            <button class="chip-b" data-k="doc">Dokumenti</button>
-          </div>
           <div id="grid-home" class="grid"></div>
           <p id="home-all" class="all-link" hidden><button data-go="photos" class="primary">Prikaži sve fotografije</button></p>
         </div>
@@ -184,10 +185,6 @@
           <div class="popw">
             <button type="button" class="ibtn" id="pf-btn" aria-label="Filtriraj" title="Filtriraj" aria-expanded="false"><svg aria-hidden="true"><use href="#i-sort"/></svg><i class="dot" id="pf-dot" hidden></i></button>
             <div class="pop pop-r" id="pf-pop" hidden role="dialog" aria-label="Filtriraj">
-              <b>Vrsta</b>
-              <label><input type="radio" name="pk" value="foto"> Fotografije</label>
-              <label><input type="radio" name="pk" value="video"> Videi</label>
-              <label><input type="radio" name="pk" value="sve" checked> Fotografije i videi</label>
               <b>Godina</b>
               <select id="py" aria-label="Godina"><option value="">Sve godine</option></select>
             </div>

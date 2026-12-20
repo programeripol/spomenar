@@ -697,3 +697,11 @@ select { -webkit-appearance: none; appearance: none; padding-right: 46px !import
 .dph .play { width: 38px; height: 38px; font-size: 1rem; right: auto; bottom: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); padding-left: 3px; }
 .cmp-grid .dph .play { width: 34px; height: 34px; }
 .dph .noprev { right: 8px; top: 8px; }
+
+/* Globalni filter vrste (vidljiv na svim prikazima) */
+.kindbar { margin: 10px 0 8px; }
+.kindbar[hidden] { display: none; }
+.kindbar .chip-b { padding: 7px 16px; font-size: .95rem; }
+.kindbar .chip-b[aria-pressed="true"] { background: var(--purple); color: #fff; }
+.kindbar { position: relative; z-index: 3; margin-top: 34px; }
+@media (max-width: 899px) { .kindbar { margin-top: 18px; } }
