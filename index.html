@@ -183,9 +183,9 @@
             <button type="button" class="ibtn" id="pf-btn" aria-label="Filtriraj" title="Filtriraj" aria-expanded="false"><svg aria-hidden="true"><use href="#i-sort"/></svg><i class="dot" id="pf-dot" hidden></i></button>
             <div class="pop pop-r" id="pf-pop" hidden role="dialog" aria-label="Filtriraj">
               <b>Vrsta</b>
-              <label><input type="radio" name="pk" value="foto" checked> Fotografije</label>
+              <label><input type="radio" name="pk" value="foto"> Fotografije</label>
               <label><input type="radio" name="pk" value="video"> Videi</label>
-              <label><input type="radio" name="pk" value="sve"> Fotografije i videi</label>
+              <label><input type="radio" name="pk" value="sve" checked> Fotografije i videi</label>
               <b>Godina</b>
               <select id="py" aria-label="Godina"><option value="">Sve godine</option></select>
             </div>
@@ -285,11 +285,12 @@
     <div class="cf-actions"><button id="cf-go" class="primary">Preimenuj</button><button id="cf-cancel" class="ghost">Odustani</button></div>
   </div>
 </div>
-<div id="lb" class="lb" role="dialog" aria-modal="true" aria-label="Pregled fotografije" hidden>
+<div id="lb" class="lb" role="dialog" aria-modal="true" aria-label="Pregled fotografije ili videa" hidden>
   <button class="lb-close" aria-label="Zatvori pregled">&times;</button>
   <button class="lb-nav lb-prev" aria-label="Prethodna fotografija">&#8249;</button>
   <figure class="lb-stage">
     <img id="lb-img" alt="" hidden>
+    <video id="lb-video" controls playsinline hidden></video>
     <div id="lb-fallback" class="lb-fallback" hidden></div>
     <figcaption id="lb-cap"></figcaption>
   </figure>

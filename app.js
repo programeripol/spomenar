@@ -262,6 +262,88 @@
 
   /* Dvije polaroid fotke na vrhu prikazuju prave fotke: po jedna iz svake dodane mape, ili dvije iz prve. */
   var polUrls = [];
+  /* Sličice: fotke i videi dobivaju malu sličicu (za video prvi kadar). Spremaju se u memoriju dok je stranica otvorena. */
+  var thumbCache = {}, thumbQ = [], thumbBusy = 0;
+  function waitEv(el, ev, ms) {
+    return new Promise(function (res, rej) {
+      var t = setTimeout(function () { rej(new Error('timeout')); }, ms || 8000);
+      el.addEventListener(ev, function h() { clearTimeout(t); el.removeEventListener(ev, h); res(); });
+      el.addEventListener('error', function () { clearTimeout(t); rej(new Error('err')); }, { once: true });
+    });
+  }
+  async function makeThumb(f) {
+    var file = await f.handle.getFile();
+    var W = 180, src, vw, vh, cleanup = function () {};
+    var url = URL.createObjectURL(file);
+    try {
+      if (f.kind === 'video') {
+        var v = document.createElement('video');
+        v.muted = true; v.preload = 'metadata'; v.playsInline = true;
+        v.src = url;
+        await waitEv(v, 'loadedmetadata');
+        var seeked = waitEv(v, 'seeked');
+        v.currentTime = Math.min(1, (v.duration || 2) / 4);
+        await seeked;
+        src = v; vw = v.videoWidth; vh = v.videoHeight;
+        cleanup = function () { v.removeAttribute('src'); v.load(); };
+      } else {
+        var im = new Image();
+        im.src = url;
+        await waitEv(im, 'load');
+        src = im; vw = im.naturalWidth; vh = im.naturalHeight;
+      }
+      if (!vw || !vh) return null;
+      var c = document.createElement('canvas');
+      c.width = W; c.height = Math.max(1, Math.round(W * vh / vw));
+      c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+      var out = c.toDataURL('image/jpeg', 0.72);
+      cleanup();
+      return out;
+    } finally { URL.revokeObjectURL(url); }
+  }
+  function thumbPump() {
+    while (thumbBusy < 3 && thumbQ.length) {
+      var job = thumbQ.shift();
+      thumbBusy++;
+      job(function () { thumbBusy--; thumbPump(); });
+    }
+  }
+  function thumbFor(f) {
+    if (!f || !f.handle) return Promise.resolve(null);
+    if (f.kind === 'foto' && !/^(jpe?g|png|webp|gif)$/.test(S.extOf(f.name))) return Promise.resolve(null);
+    if (thumbCache[f.path]) return thumbCache[f.path];
+    thumbCache[f.path] = new Promise(function (res) {
+      thumbQ.push(function (done) { makeThumb(f).then(res, function () { res(null); }).then(done, done); });
+      thumbPump();
+    });
+    return thumbCache[f.path];
+  }
+  function putThumb(el, f) {
+    thumbFor(f).then(function (url) {
+      if (!url || !el.isConnected) return;
+      var img = document.createElement('img');
+      img.alt = '';
+      img.src = url;
+      var ic = el.querySelector('.cell-ic, .pt-ic');
+      if (ic) ic.remove();
+      el.insertBefore(img, el.firstChild);
+      if (f.kind === 'video' && !el.querySelector('.play')) { var pl = document.createElement('span'); pl.className = 'play'; pl.setAttribute('aria-hidden', 'true'); pl.textContent = '▶'; el.appendChild(pl); }
+    });
+  }
+  var thumbObs = null;
+  function observeThumbs(root) {
+    var els = root.querySelectorAll('.pt');
+    Array.prototype.forEach.call(els, function (el) {
+      var f = state.byPath[el.getAttribute('data-p')];
+      if (!f) return;
+      if (!window.IntersectionObserver) { putThumb(el, f); return; }
+      if (!thumbObs) thumbObs = new IntersectionObserver(function (ents) {
+        ents.forEach(function (en) { if (en.isIntersecting) { thumbObs.unobserve(en.target); var ff = state.byPath[en.target.getAttribute('data-p')]; if (ff) putThumb(en.target, ff); } });
+      }, { rootMargin: '300px' });
+      thumbObs.observe(el);
+    });
+  }
+
   function isThumb(f) { return f.kind === 'foto' && f.handle && /^(jpe?g|png|webp|gif)$/.test(S.extOf(f.name)); }
   async function renderPolaroids() {
     polUrls.forEach(function (u) { URL.revokeObjectURL(u); });
@@ -676,8 +758,11 @@
       }
       var napomena = r.action === 'preimenuj' || edited ? '' : r.note;
       var action = edited ? 'preimenuj' : r.action;
-      return '<tr class="' + r.action + '"><td class="c-sel">' + cellSel + '</td><td>' + esc(action) + '</td><td>' + esc(r.from) + '</td><td>' + cellNew + '</td><td>' + esc(napomena) + '</td></tr>';
+      var pf = state.byPath[r.from], pth = '';
+      if (pf && pf.handle && (pf.kind === 'video' || pf.kind === 'foto')) pth = '<button type="button" class="pt" data-p="' + esc(r.from) + '" aria-label="' + (pf.kind === 'video' ? 'Pusti video ' : 'Otvori ') + esc(baseOf(r.from)) + '"><span class="pt-ic">' + (pf.kind === 'video' ? '🎞️' : '🖼️') + '</span></button>';
+      return '<tr class="' + r.action + '"><td class="c-sel">' + cellSel + '</td><td>' + esc(action) + '</td><td class="c-now">' + pth + '<span>' + esc(r.from) + '</span></td><td>' + cellNew + '</td><td>' + esc(napomena) + '</td></tr>';
     }).join('');
+    observeThumbs($('rows'));
     $('more').hidden = rows.length <= state.shown;
     $('count').textContent = state.plan.length ? 'Prikazano ' + shown.length + ' od ' + rows.length : 'Još nema plana. Odaberi mapu na početnoj stranici ili pogledaj primjer.';
     var allSel = rows.length && rows.filter(function (r) { return effToPath(r.from); }).every(function (r) { return state.sel[r.from]; }) && rows.some(function (r) { return effToPath(r.from); });
@@ -713,6 +798,14 @@
     renderPlan();
   });
   $('rows').addEventListener('click', function (e) {
+    var pt = e.target.closest ? e.target.closest('.pt') : null;
+    if (pt) {
+      var media = state.filteredRows.map(function (r) { return state.byPath[r.from]; }).filter(function (f) { return f && f.handle && (f.kind === 'video' || f.kind === 'foto'); });
+      var cur = state.byPath[pt.getAttribute('data-p')];
+      lb.list = media;
+      openLb(Math.max(0, media.indexOf(cur)), pt);
+      return;
+    }
     var t = e.target.closest ? e.target.closest('button') : null;
     if (!t) return;
     var i = +t.getAttribute('data-i');
@@ -894,7 +987,7 @@
   }
 
   /* Fotografije: prikaz (mreža/popis), filter i poredak. Ništa se ne mijenja na disku. */
-  var pv = { view: 'grid', kind: 'foto', year: '', sort: '' };
+  var pv = { view: 'grid', kind: 'sve', year: '', sort: '' };
   function photoView(list) {
     var out = state.files.filter(function (f) {
       if (pv.kind === 'foto') return f.kind === 'foto';
@@ -924,7 +1017,7 @@
     sel.value = cur;
   }
   function redrawPhotos() {
-    $('pf-dot').hidden = pv.kind === 'foto' && !pv.year;
+    $('pf-dot').hidden = pv.kind === 'sve' && !pv.year;
     state.gridShown = GRID_STEP;
     renderGrid('grid-all', state.gridShown, true);
   }
@@ -990,11 +1083,12 @@
       fig.tabIndex = 0;
       fig.setAttribute('role', 'button');
       fig.setAttribute('aria-label', 'Otvori ' + f.name);
-      var openIt = function () { lb.list = listArg ? photos : null; openLb(i, fig); };
+      var openIt = function () { lb.list = photos; openLb(i, fig); };
       fig.addEventListener('click', openIt);
       fig.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openIt(); } });
       box.appendChild(fig);
       if (f.kind !== 'foto') { var ic = document.createElement('span'); ic.className = 'cell-ic'; ic.textContent = f.kind === 'video' ? '🎞️' : '📄'; fig.insertBefore(ic, cap); }
+      if (f.kind === 'video' && f.handle) putThumb(fig, f);
       if (f.handle && THUMB_OK.test(S.extOf(f.name))) {
         f.handle.getFile().then(function (file) {
           var url = URL.createObjectURL(file);
@@ -1185,7 +1279,8 @@
 
   /* Pregled fotografije preko cijelog ekrana s listanjem */
   var lb = { i: -1, url: null, opener: null, token: 0, list: null };
-  var lbEl = $('lb'), lbImg = $('lb-img'), lbFall = $('lb-fallback'), lbCap = $('lb-cap');
+  var lbEl = $('lb'), lbImg = $('lb-img'), lbVid = $('lb-video'), lbFall = $('lb-fallback'), lbCap = $('lb-cap');
+  function stopVid() { try { lbVid.pause(); } catch (e) { /* nema */ } lbVid.removeAttribute('src'); lbVid.hidden = true; try { lbVid.load(); } catch (e2) { /* nema */ } }
 
   function photoList() { if (lb.list) return lb.list; return state.files.filter(function (f) { return f.kind === 'foto'; }); }
 
@@ -1204,6 +1299,7 @@
     lb.list = null;
     if (lb.url) { URL.revokeObjectURL(lb.url); lb.url = null; }
     lbImg.removeAttribute('src');
+    stopVid();
     if (lb.opener && document.contains(lb.opener)) lb.opener.focus();
   }
 
@@ -1217,8 +1313,17 @@
     lbCap.textContent = f.path + '  ·  ' + (lb.i + 1) + ' / ' + n;
     lbImg.hidden = true;
     lbFall.hidden = true;
+    stopVid();
     if (lb.url) { URL.revokeObjectURL(lb.url); lb.url = null; }
-    if (f.handle && THUMB_OK.test(S.extOf(f.name))) {
+    if (f.kind === 'video' && f.handle) {
+      f.handle.getFile().then(function (file) {
+        if (my !== lb.token) return;
+        lb.url = URL.createObjectURL(file);
+        lbVid.onerror = function () { lbVid.hidden = true; lbFall.textContent = 'Preglednik ne može reproducirati ovaj video (format .' + S.extOf(f.name) + ').'; lbFall.hidden = false; };
+        lbVid.src = lb.url;
+        lbVid.hidden = false;
+      }).catch(function () { if (my !== lb.token) return; lbFall.textContent = 'Ne mogu otvoriti ovu datoteku.'; lbFall.hidden = false; });
+    } else if (f.handle && THUMB_OK.test(S.extOf(f.name))) {
       f.handle.getFile().then(function (file) {
         if (my !== lb.token) return;
         lb.url = URL.createObjectURL(file);

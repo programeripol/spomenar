@@ -655,3 +655,14 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: 
 
 .dupe-help { background: rgba(255,255,255,.7); border-radius: 18px; padding: 12px 16px; margin: 0 0 14px; display: grid; gap: 6px; }
 .dupe-help p { margin: 0; line-height: 1.35; }
+
+/* Sličice videa i fotki u planu, sličice videa u fotografijama, video u pregledu */
+.pt { position: relative; flex: none; width: 64px; height: 52px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: #efe7f6; cursor: pointer; display: grid; place-items: center; font-size: 1.3rem; }
+.pt img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.c-now { display: flex; align-items: center; gap: 10px; }
+.c-now > span { min-width: 0; overflow-wrap: anywhere; }
+.play { position: absolute; right: 6px; bottom: 6px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(40, 25, 60, .65); color: #fff; font-size: .7rem; padding-left: 2px; pointer-events: none; }
+.cell .play { width: 38px; height: 38px; font-size: 1rem; right: auto; bottom: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); padding-left: 3px; }
+.grid.list .cell .play { width: 24px; height: 24px; font-size: .65rem; left: 32px; top: 50%; }
+.lb-stage video { max-width: 100%; max-height: calc(100vh - 110px); max-height: calc(100dvh - 110px); border-radius: 8px; background: #000; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+@media (max-width: 959px) { .lb-stage video { max-height: calc(100dvh - 190px); } }
