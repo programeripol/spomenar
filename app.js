@@ -730,11 +730,15 @@
     if (!first || typeof first.handle.move !== 'function') { msg.textContent = 'Tvoj preglednik ne podržava preimenovanje na mjestu. Probaj noviji Chrome ili Edge na računalu.'; return; }
     msg.textContent = 'Čekam dopuštenje za pisanje u mapu…';
     if (!(await ensureWrite())) { msg.textContent = 'Dopuštenje za pisanje nije odobreno, pa se ništa nije promijenilo.'; return; }
-    var ok = [], skipped = [];
+    var ok = [], skipped = [], stopped = false;
+    var stopBtn = $('apply-stop');
+    stopBtn.hidden = false;
+    stopBtn.onclick = function () { stopped = true; stopBtn.hidden = true; msg.textContent = 'Prekidam nakon trenutne datoteke…'; };
     for (var i = 0; i < paths.length; i++) {
+      if (stopped) break;
       var f = state.byPath[paths[i]];
       var neu = baseOf(effToPath(paths[i]));
-      msg.textContent = 'Preimenujem… ' + (i + 1) + ' od ' + paths.length;
+      msg.textContent = 'Preimenujem… ' + (i + 1) + ' od ' + paths.length + ' (nemoj zatvarati stranicu)';
       try {
         if (!(await nameFree(f.parent, neu))) { skipped.push(f.name + ' (ime ' + neu + ' već postoji)'); continue; }
         var old = f.name;
@@ -744,6 +748,7 @@
         skipped.push(f.name + ' (' + ((e && e.name) || 'greška') + ')');
       }
     }
+    stopBtn.hidden = true;
     ok.forEach(function (c) {
       delete state.sel[c.oldPath];
       delete state.edits[c.oldPath];
@@ -754,7 +759,7 @@
     state.editing = null;
     finish(state.rootName);
     show('plan');
-    msg.textContent = 'Preimenovano ' + ok.length + ' od ' + paths.length + '.' + (skipped.length ? ' Preskočeno ' + skipped.length + ': ' + skipped.slice(0, 3).join('; ') + (skipped.length > 3 ? '…' : '') : '');
+    msg.textContent = (stopped ? 'Prekinuto. ' : '') + 'Preimenovano ' + ok.length + ' od ' + paths.length + '.' + (skipped.length ? ' Preskočeno ' + skipped.length + ': ' + skipped.slice(0, 3).join('; ') + (skipped.length > 3 ? '…' : '') : '');
     $('undo').hidden = !(state.lastBatch && state.lastBatch.length);
     $('log').hidden = $('undo').hidden;
   });
