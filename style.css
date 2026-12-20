@@ -688,3 +688,5 @@ select { -webkit-appearance: none; appearance: none; padding-right: 46px !import
 /* Ikone u gumbima točno u sredini (bez zadanog paddinga gumba) */
 .ibtn { padding: 0 !important; }
 .ptool .ibtn svg, .ibtn svg { margin: 0; display: block; }
+
+.noprev { position: absolute; right: 8px; top: 8px; padding: 2px 8px; border-radius: 999px; font-size: .7rem; font-weight: 700; background: rgba(255,255,255,.75); color: #4b3470; }

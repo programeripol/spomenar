@@ -10,6 +10,15 @@
   var ROWS_STEP = 300;
   var GRID_STEP = 120;
   var HOME_GRID = 18;
+  function gridCols(el) {
+    var t = getComputedStyle(el).gridTemplateColumns || '';
+    var n = t.split(' ').filter(function (x) { return /px$/.test(x); }).length;
+    return n > 0 ? n : 0;
+  }
+  function homeLimit() {
+    var c = gridCols($('grid-home'));
+    return c > 0 ? Math.max(c, Math.ceil(HOME_GRID / c) * c) : HOME_GRID;
+  }
   var gridUrls = {};
   var MAX_FOLDERS = 80;
 
@@ -316,9 +325,23 @@
         v.muted = true; v.preload = 'metadata'; v.playsInline = true;
         v.src = url;
         await waitEv(v, 'loadedmetadata');
-        var seeked = waitEv(v, 'seeked');
-        v.currentTime = Math.min(1, (v.duration || 2) / 4);
-        await seeked;
+        var dur = v.duration && isFinite(v.duration) ? v.duration : 2;
+        var probe = document.createElement('canvas'); probe.width = 24; probe.height = 24;
+        var pctx = probe.getContext('2d', { willReadFrequently: true });
+        var best = -1, bestT = Math.min(1, dur / 4);
+        var tries = [Math.min(1, dur / 4), dur * 0.25, dur * 0.5, dur * 0.75];
+        for (var ti = 0; ti < tries.length; ti++) {
+          var sk = waitEv(v, 'seeked');
+          v.currentTime = Math.min(Math.max(tries[ti], 0), Math.max(dur - 0.05, 0));
+          await sk;
+          pctx.drawImage(v, 0, 0, 24, 24);
+          var px = pctx.getImageData(0, 0, 24, 24).data, sum = 0;
+          for (var pi = 0; pi < px.length; pi += 4) sum += px[pi] * 0.3 + px[pi + 1] * 0.59 + px[pi + 2] * 0.11;
+          var lum = sum / (px.length / 4);
+          if (lum > best) { best = lum; bestT = tries[ti]; }
+          if (lum > 22) break;
+        }
+        if (best < 22 && v.currentTime !== bestT) { var sk2 = waitEv(v, 'seeked'); v.currentTime = Math.min(bestT, Math.max(dur - 0.05, 0)); await sk2; }
         src = v; vw = v.videoWidth; vh = v.videoHeight;
         cleanup = function () { v.removeAttribute('src'); v.load(); };
       } else {
@@ -355,6 +378,10 @@
   }
   function putThumb(el, f) {
     thumbFor(f).then(function (url) {
+      if (!url && el.isConnected && f.kind === 'video' && !el.querySelector('.noprev')) {
+        var np = document.createElement('span'); np.className = 'noprev'; np.textContent = S.extOf(f.name).toUpperCase(); np.title = 'Preglednik ne može prikazati sličicu za ovaj format. Datoteka je u redu.';
+        el.appendChild(np);
+      }
       if (!url || !el.isConnected) return;
       var img = document.createElement('img');
       img.alt = '';
@@ -435,6 +462,8 @@
   }
 
   var homeKind = 'sve';
+  var lastHomeCols = 0, homeRz = null;
+  window.addEventListener('resize', function () { clearTimeout(homeRz); homeRz = setTimeout(function () { var c = gridCols($('grid-home')); if (c && c !== lastHomeCols && !$('album').hidden) { lastHomeCols = c; renderHomeGrid(); } }, 250); });
   function homeList() {
     return state.files.filter(function (f) {
       if (homeKind === 'foto') return f.kind === 'foto';
@@ -444,10 +473,11 @@
     });
   }
   function renderHomeGrid() {
-    var list = homeList();
-    renderGrid('grid-home', HOME_GRID, false, list);
-    $('home-count').textContent = list.length > HOME_GRID ? '· prikazano ' + HOME_GRID + ' od ' + list.length : '· ' + list.length;
-    $('home-all').hidden = list.length <= HOME_GRID;
+    var list = homeList(), lim = homeLimit();
+    lastHomeCols = gridCols($('grid-home'));
+    renderGrid('grid-home', lim, false, list);
+    $('home-count').textContent = list.length > lim ? '· prikazano ' + lim + ' od ' + list.length : '· ' + list.length;
+    $('home-all').hidden = list.length <= lim;
   }
   Array.prototype.forEach.call(document.querySelectorAll('#home-chips .chip-b'), function (b) {
     b.addEventListener('click', function () {
