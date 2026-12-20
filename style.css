@@ -555,3 +555,17 @@ body.has-data .dhero, body.has-data .today { display: none; }
   .has-flowers .side-flowers { width: 128px; left: 16px; bottom: 14px; }
 }
 @media (min-width: 960px) { .dhead { margin-bottom: 44px; } }
+
+/* veće ikone u zaglavlju; hover = druga slika (zvonce-hover.png, profil-hover.png) ako postoji */
+.hact { gap: 2px; }
+.hact .ibtn { width: 58px; height: 58px; border-radius: 16px; }
+.hact .ibtn img { width: 50px; height: 50px; transition: opacity .15s, transform .15s; }
+.hact .ibtn:hover { background: transparent; }
+.hact .ibtn:hover img.n { transform: scale(1.08) rotate(-4deg); }
+.hact .ibtn img.h { position: absolute; inset: 4px; width: 50px; height: 50px; margin: auto; opacity: 0; }
+.hact .ibtn.hv:hover img.n, .hact .ibtn.hv:focus-visible img.n { opacity: 0; transform: none; }
+.hact .ibtn.hv:hover img.h, .hact .ibtn.hv:focus-visible img.h { opacity: 1; }
+.hact .dot { top: 9px; right: 10px; }
+@media (min-width: 960px) {
+  .has-flowers .side-flowers { left: 50%; transform: translateX(-50%); width: 132px; }
+}
