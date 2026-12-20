@@ -684,3 +684,7 @@ select { -webkit-appearance: none; appearance: none; padding-right: 46px !import
 
 .cmp-grid .dc { position: relative; }
 .cp-sel { position: absolute; top: 8px; left: 8px; width: 22px; height: 22px; accent-color: var(--purple); z-index: 2; cursor: pointer; }
+
+/* Ikone u gumbima točno u sredini (bez zadanog paddinga gumba) */
+.ibtn { padding: 0 !important; }
+.ptool .ibtn svg, .ibtn svg { margin: 0; display: block; }
