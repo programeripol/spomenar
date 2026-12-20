@@ -531,3 +531,22 @@ body.has-data .dhero, body.has-data .today { display: none; }
   .pop { width: min(260px, calc(100vw - 28px)); }
 }
 .nt { display: block; padding: 4px 0; border-bottom: 1px solid var(--line); color: var(--ink); }
+
+/* ===== Zaglavlje bez boxova, zaobljenije sličice, mjesto za sliku ljubičastog papira ===== */
+.hact .ibtn { background: transparent; box-shadow: none; width: 42px; height: 42px; border-radius: 50%; color: #3a2a55; }
+.hact .ibtn:hover { background: rgba(255,255,255,.45); }
+.hact .ibtn:focus { outline: none; }
+.hact .ibtn:focus-visible { outline: 2px solid var(--purple); outline-offset: 1px; }
+.hact .ibtn svg { width: 26px; height: 26px; }
+.hact .dot { top: 7px; right: 8px; }
+.cell { border-radius: 16px; }
+.grid.list .cell img { border-radius: 14px; }
+@media (min-width: 960px) { .cell { border-radius: 18px; } }
+.has-hdr-m .dhead { background: url("img/zaglavlje-mobil.png") center bottom / 100% 100% no-repeat; }
+.has-hdr-m .dhead::after { display: none; }
+@media (min-width: 960px) {
+  .has-hdr-m .dhead { background: linear-gradient(180deg, #e7d8f5, #f1e6f4); }
+  .has-hdr-m .dhead::after { display: block; }
+  .has-hdr-d .dhead { background: url("img/zaglavlje-desktop.png") center bottom / 100% 100% no-repeat; }
+  .has-hdr-d .dhead::after { display: none; }
+}

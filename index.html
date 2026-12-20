@@ -11,6 +11,9 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<script>
+['mobil','desktop'].forEach(function (n) { var i = new Image(); i.onload = function () { document.body.classList.add('has-hdr-' + n.charAt(0)); }; i.src = 'img/zaglavlje-' + n + '.png'; });
+</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-photo" viewBox="0 0 64 64"><rect x="8" y="12" width="48" height="38" rx="4" fill="#fff" stroke="#4b3470" stroke-width="3"/><path d="M12 44l12-14 9 10 7-7 12 11z" fill="#8fcf9f" stroke="#4b3470" stroke-width="2.5" stroke-linejoin="round"/><circle cx="43" cy="24" r="4.5" fill="#f6c453" stroke="#4b3470" stroke-width="2"/></symbol>
