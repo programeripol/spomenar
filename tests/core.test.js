@@ -166,4 +166,20 @@ t('MP4/MOV mvhd datum', () => {
   assert.strictEqual(S.parseMoovDate(toAb(mk(-2082844800))), null); // 0 = nepoznato
 });
 
+t('Ime od samih brojeva: ime mape + broj (+ datum ako se zna)', () => {
+  const mk = (path, d, src) => ({ path, name: path.split('/').pop(), kind: 'foto', size: 1, date: d, dateSource: src || 'izmjena', key: null });
+  const files = [
+    mk('Nara/10.png', { y: 2024, m: 5, d: 3, hh: 0, mm: 0, ss: 0 }, 'izmjena'),
+    mk('Nara/11.png', { y: 2022, m: 10, d: 28, hh: 1, mm: 2, ss: 3 }, 'snimanje'),
+    mk('Nara/slika.png', { y: 2024, m: 5, d: 3, hh: 0, mm: 0, ss: 0 }, 'izmjena'),
+    mk('7.png', null)
+  ];
+  const rows = S.buildPlan(files, [], 'Album Tori');
+  const by = {}; rows.forEach(r => by[r.from] = r);
+  assert.strictEqual(by['Nara/10.png'].to, 'Nara/Nara_10.png');
+  assert.strictEqual(by['Nara/11.png'].to, 'Nara/Nara_11_28-10-2022.png');
+  assert.strictEqual(by['Nara/slika.png'].action, 'ostaje');
+  assert.strictEqual(by['7.png'].to, 'Album_Tori_7.png');
+});
+
 console.log('\n' + passed + ' testova prošlo');

@@ -46,3 +46,5 @@ Scrapbook stil (papir, trake, tratinčica, lavanda). Ilustracije u `img/` izreza
 ## Preimenovanje
 
 Na kartici Plan označiš datoteke (ili "sve"), po želji upišeš vlastito ime, pa "Preimenuj označene". Prije izvršenja je pregled, preglednik traži dopuštenje za pisanje, koristi se samo `move()` (ništa se ne briše), a zadnje preimenovanje može se poništiti. Skeniranje i dalje otvara mapu samo za čitanje.
+
+Datoteke čije su ime samo brojevi (npr. `10.png`) dobivaju prijedlog `ImeMape_10.png`, a ako se zna datum snimanja i `ImeMape_10_28-10-2022.png`.

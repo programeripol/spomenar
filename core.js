@@ -246,7 +246,26 @@
   function knownCaptureDate(f) { return !!f.date && (f.dateSource === 'snimanje' || f.dateSource === 'ime'); }
 
   /* Plan: za svaku jedinstvenu datoteku prijedlog novog imena u istoj mapi; duplikati se označe i ne diraju. */
-  function buildPlan(files, groups) {
+  /* Ime mape u kojoj je datoteka (zadnji segment puta; za datoteke u korijenu ime odabrane mape). */
+  function parentName(path, rootName) {
+    var parts = path.split('/');
+    var n = parts.length > 1 ? parts[parts.length - 2] : (rootName || '');
+    return String(n).replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '_').replace(/^[_.]+|[_.]+$/g, '');
+  }
+
+  /* Ime od samih brojeva (npr. 10.png): prijedlog je ime mape + broj (+ datum snimanja ako se zna). */
+  function numericTarget(f, rootName) {
+    var ext = extOf(f.name);
+    var base = cleanBase(f.name);
+    if (!/^\d{1,6}$/.test(base)) return null;
+    var folder = parentName(f.path, rootName);
+    if (!folder) return null;
+    var name = folder + '_' + base;
+    if (knownCaptureDate(f)) name += '_' + dateStamp(f.date);
+    return dirOf(f.path) + name + (ext ? '.' + ext : '');
+  }
+
+  function buildPlan(files, groups, rootName) {
     var dupOf = {};
     groups.forEach(function (g) {
       g.extras.forEach(function (x) { dupOf[x.path] = g.keep.path; });
@@ -259,11 +278,12 @@
         rows.push({ from: f.path, to: '', action: 'duplikat', note: 'isto kao ' + dupOf[f.path], size: f.size, kind: f.kind });
         return;
       }
-      if (!knownCaptureDate(f)) {
+      var numTo = numericTarget(f, rootName);
+      if (!numTo && !knownCaptureDate(f)) {
         rows.push({ from: f.path, to: '', action: 'ostaje', note: 'nema datuma snimanja, ne diram', size: f.size, kind: f.kind });
         return;
       }
-      var to = targetPath(f);
+      var to = numTo || targetPath(f);
       if (to === f.path) {
         rows.push({ from: f.path, to: to, action: 'ostaje', note: 'ime već ima datum', size: f.size, kind: f.kind });
         return;
@@ -279,7 +299,7 @@
         to = cand;
       }
       used[to.toLowerCase()] = true;
-      rows.push({ from: f.path, to: to, action: 'preimenuj', source: f.dateSource, note: 'datum: ' + f.dateSource, size: f.size, kind: f.kind });
+      rows.push({ from: f.path, to: to, action: 'preimenuj', source: knownCaptureDate(f) ? f.dateSource : 'mapa', note: numTo ? (knownCaptureDate(f) ? 'ime mape + broj + datum' : 'ime mape + broj') : 'datum: ' + f.dateSource, size: f.size, kind: f.kind });
     });
     return rows;
   }

@@ -161,7 +161,7 @@
 
   function finish(folderName) {
     state.groups = S.groupDuplicates(state.files);
-    state.plan = S.buildPlan(state.files, state.groups);
+    state.plan = S.buildPlan(state.files, state.groups, state.roots.length === 1 ? state.roots[0].name : '');
     state.folders = S.groupByFolder(state.files, folderName);
     state.byPath = {};
     state.files.forEach(function (f) { state.byPath[f.path] = f; });
