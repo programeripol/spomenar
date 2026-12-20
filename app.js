@@ -388,6 +388,7 @@
       img.src = url;
       var ic = el.querySelector('.cell-ic, .pt-ic');
       if (ic) ic.remove();
+      if (el.classList.contains('dph')) el.textContent = '';
       el.insertBefore(img, el.firstChild);
       if (f.kind === 'video' && !el.querySelector('.play')) { var pl = document.createElement('span'); pl.className = 'play'; pl.setAttribute('aria-hidden', 'true'); pl.textContent = '▶'; el.appendChild(pl); }
     });
@@ -692,7 +693,7 @@
         card.className = 'dc';
         var ph = document.createElement('div');
         ph.className = 'dph';
-        ph.textContent = f.kind === 'video' ? '🎞️' : f.kind === 'foto' ? '🖼️' : '📄';
+        ph.innerHTML = '<span class="pt-ic">' + (f.kind === 'video' ? '🎞️' : f.kind === 'foto' ? '🖼️' : '📄') + '</span>';
         ph._file = f;
         card.appendChild(ph);
         if (upd) {
@@ -772,7 +773,7 @@
         card.className = 'dc ' + (role === 'ostaje' ? 'dc-keep' : 'dc-extra');
         var ph = document.createElement('div');
         ph.className = 'dph';
-        ph.textContent = f.kind === 'video' ? '🎞️' : f.kind === 'foto' ? '🖼️' : '📄';
+        ph.innerHTML = '<span class="pt-ic">' + (f.kind === 'video' ? '🎞️' : f.kind === 'foto' ? '🖼️' : '📄') + '</span>';
         ph._file = f;
         if (f.handle) {
           ph.tabIndex = 0;
@@ -791,6 +792,7 @@
         card.appendChild(cap);
         row.appendChild(card);
         if (isThumb(f)) { if (dupObserver) dupObserver.observe(ph); else loadDupImg(ph); }
+        else if (f.kind === 'video' && f.handle) putThumb(ph, f);
       });
       wrap.appendChild(row);
       box.appendChild(wrap);

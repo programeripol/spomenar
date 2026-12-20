@@ -690,3 +690,10 @@ select { -webkit-appearance: none; appearance: none; padding-right: 46px !import
 .ptool .ibtn svg, .ibtn svg { margin: 0; display: block; }
 
 .noprev { position: absolute; right: 8px; top: 8px; padding: 2px 8px; border-radius: 999px; font-size: .7rem; font-weight: 700; background: rgba(255,255,255,.75); color: #4b3470; }
+
+/* Ista ikona filma i isti play gumb svugdje: u sredini sličice (osim male sličice u tablici) */
+.dph { position: relative; }
+.dph .pt-ic, .cell .cell-ic { font-size: 2.2rem; line-height: 1; }
+.dph .play { width: 38px; height: 38px; font-size: 1rem; right: auto; bottom: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); padding-left: 3px; }
+.cmp-grid .dph .play { width: 34px; height: 34px; }
+.dph .noprev { right: 8px; top: 8px; }
