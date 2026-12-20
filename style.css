@@ -600,3 +600,8 @@ html { font-size: 106.25%; }
   .stack { width: 300px; height: auto; }
   .astack { width: 420px; max-width: none; height: auto; align-self: start; }
 }
+
+/* Probne slike u okviru dok nema pravih fotki */
+.stack .p1, .astack .p1 { background: url(img/primjer-1.svg) center / cover no-repeat; }
+.stack .p2, .astack .p2 { background: url(img/primjer-2.svg) center / cover no-repeat; }
+.stack .pol.has-img, .astack .pol.has-img { background: var(--img) center / cover no-repeat; }
