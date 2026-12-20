@@ -542,18 +542,16 @@ body.has-data .dhero, body.has-data .today { display: none; }
 .cell { border-radius: 16px; }
 .grid.list .cell img { border-radius: 14px; }
 @media (min-width: 960px) { .cell { border-radius: 18px; } }
-.has-hdr-m .dhead { background: url("img/zaglavlje-mobil.png") center bottom / 100% 100% no-repeat; }
-.has-hdr-m .dhead::after { display: none; }
+.dhead { background: #cfb6ee url("img/zaglavlje-m-tekstura.jpg") center top / 100% auto repeat-y; }
+.dhead::after { top: calc(100% - 2vw); bottom: auto; height: auto; aspect-ratio: 1170 / 82; background: url("img/zaglavlje-m-rub.png") center / 100% 100% no-repeat; }
 @media (min-width: 960px) {
-  .has-hdr-m .dhead { background: linear-gradient(180deg, #e7d8f5, #f1e6f4); }
-  .has-hdr-m .dhead::after { display: block; }
-  .has-hdr-d .dhead { background: url("img/zaglavlje-desktop.png") center bottom / 100% 100% no-repeat; }
-  .has-hdr-d .dhead::after { display: none; }
+  .dhead { background: #cfb6ee url("img/zaglavlje-d-tekstura.jpg") center top / cover no-repeat; }
+  .dhead::after { top: calc(100% - 1.2vw); aspect-ratio: 2000 / 140; background-image: url("img/zaglavlje-d-rub.png"); }
 }
-
 .hact .ibtn img { width: 34px; height: 34px; object-fit: contain; display: block; }
 .hact .ibtn { width: 46px; height: 46px; }
 @media (min-width: 960px) {
   .has-flowers .side { padding-bottom: 250px; }
   .has-flowers .side-flowers { width: 128px; left: 16px; bottom: 14px; }
 }
+@media (min-width: 960px) { .dhead { margin-bottom: 44px; } }
