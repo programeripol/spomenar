@@ -335,7 +335,6 @@
     $('notes').innerHTML = notes.map(function (n) { return '<p>' + esc(n) + '</p>'; }).join('');
     $('summary').hidden = false;
     renderPolaroids();
-    renderFolders();
     renderQuick();
     renderGrid('grid-home', HOME_GRID, false);
     $('home-more').hidden = false;
@@ -358,38 +357,6 @@
     if (k.dokument) p.push(k.dokument + ' dokumenata');
     if (k.ostalo) p.push(k.ostalo + ' ostalog');
     return p.join(' · ');
-  }
-
-  function renderFolders() {
-    thumbUrls.forEach(function (u) { URL.revokeObjectURL(u); });
-    thumbUrls = [];
-    $('folders-empty').hidden = state.folders.length > 0;
-    var list = $('folder-list');
-    list.innerHTML = '';
-    state.folders.slice(0, MAX_FOLDERS).forEach(function (g, idx) {
-      var li = document.createElement('li');
-      var btn = document.createElement('button');
-      btn.className = 'folder';
-      btn.type = 'button';
-      var thumb = document.createElement('span');
-      thumb.className = 'thumb th-' + (idx % 4);
-      thumb.setAttribute('aria-hidden', 'true');
-      thumb.textContent = g.kinds.foto ? '🖼️' : g.kinds.video ? '🎞️' : '📄';
-      btn.appendChild(thumb);
-      var text = document.createElement('span');
-      text.innerHTML = '<b>' + esc(g.name) + '</b><small>' + esc(g.count + ' datoteka · ' + S.humanSize(g.size)) + '<br>' + esc(kindText(g.kinds)) + '</small>';
-      btn.appendChild(text);
-      btn.addEventListener('click', function () { state.folder = g; state.shown = ROWS_STEP; renderPlan(); show('plan'); });
-      li.appendChild(btn);
-      list.appendChild(li);
-      if (g.thumb && g.thumb.handle) loadThumb(g.thumb, thumb);
-    });
-    if (state.folders.length > MAX_FOLDERS) {
-      var more = document.createElement('li');
-      more.className = 'muted';
-      more.textContent = 'Prikazano prvih ' + MAX_FOLDERS + ' mapa. Cijeli popis je u CSV-u.';
-      list.appendChild(more);
-    }
   }
 
   async function loadThumb(f, holder) {
@@ -811,7 +778,7 @@
   function renderQuick() {
     var box = $('quick');
     box.innerHTML = '';
-    state.folders.slice(0, 7).forEach(function (g, i) {
+    state.folders.forEach(function (g, i) {
       var c = PALETTE[i % PALETTE.length];
       var b = document.createElement('button');
       b.type = 'button';
@@ -819,7 +786,7 @@
       b.style.setProperty('--bg', c[1]);
       b.style.setProperty('--f1', c[0]);
       b.style.setProperty('--f2', c[1] === '#fdf0c8' ? '#fbe6a6' : c[0]);
-      b.innerHTML = '<svg aria-hidden="true"><use href="#i-folder-big"/></svg><b>' + esc(g.name) + '</b><small>' + esc(g.count) + ' datoteka</small>';
+      b.innerHTML = '<svg aria-hidden="true"><use href="#i-folder-big"/></svg><b>' + esc(g.name) + '</b><small>' + esc(g.count + ' datoteka · ' + S.humanSize(g.size)) + '</small><small class="kinds">' + esc(kindText(g.kinds)) + '</small>';
       b.addEventListener('click', function () { state.folder = g; state.shown = ROWS_STEP; renderPlan(); show('plan'); });
       var w = document.createElement('div');
       w.className = 'qw';

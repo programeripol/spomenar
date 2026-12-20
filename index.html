@@ -42,7 +42,6 @@
   <aside class="side">
     <nav aria-label="Glavna navigacija">
       <button data-go="home" aria-current="page"><svg><use href="#i-home"/></svg><span>Početna</span></button>
-      <button data-go="folders"><svg><use href="#i-folders"/></svg><span>Mape</span></button>
       <button data-go="photos"><svg><use href="#i-image"/></svg><span>Fotografije</span></button>
       <button data-go="plan"><svg><use href="#i-plan"/></svg><span>Plan</span></button>
       <button data-go="dupes"><svg><use href="#i-dupes"/></svg><span>Duplikati</span></button>
@@ -104,9 +103,9 @@
           <button id="restart" class="ghost">Počni ispočetka</button>
         </div>
         <div class="tiles">
-          <button class="tile t-yellow" data-go="folders"><svg><use href="#i-photo"/></svg><b>Fotografije</b><span id="n-foto">0</span></button>
-          <button class="tile t-lilac" data-go="folders"><svg><use href="#i-doc"/></svg><b>Dokumenti</b><span id="n-doc">0</span></button>
-          <button class="tile t-mint" data-go="folders"><svg><use href="#i-folder"/></svg><b>Mape</b><span id="n-folders">0</span></button>
+          <button class="tile t-yellow" data-go="photos"><svg><use href="#i-photo"/></svg><b>Fotografije</b><span id="n-foto">0</span></button>
+          <div class="tile t-lilac"><svg><use href="#i-doc"/></svg><b>Dokumenti</b><span id="n-doc">0</span></div>
+          <div class="tile t-mint"><svg><use href="#i-folder"/></svg><b>Mape</b><span id="n-folders">0</span></div>
           <button class="tile t-peach" data-go="dupes"><svg><use href="#i-copy"/></svg><b>Duplikati</b><span id="n-dupes">0</span></button>
           <button class="tile t-yellow" data-go="timeline"><svg><use href="#i-calendar"/></svg><b>Vremenska crta</b><span>po datumu</span></button>
         </div>
@@ -129,12 +128,6 @@
     </section>
 
     <!-- MAPE -->
-    <section id="view-folders" class="view" hidden>
-      <h2 class="section">Mape</h2>
-      <p id="folders-empty" class="muted">Još nema podataka. Odaberi mapu na početnoj stranici ili pogledaj primjer.</p>
-      <ul id="folder-list" class="folder-list"></ul>
-    </section>
-
     <!-- FOTOGRAFIJE -->
     <section id="view-photos" class="view" hidden>
       <h2 class="section">Fotografije <small id="photos-count"></small></h2>
@@ -201,7 +194,6 @@
 
   <nav class="tabbar" aria-label="Glavna navigacija">
     <button data-go="home" aria-current="page"><svg><use href="#i-home"/></svg><span>Početna</span></button>
-    <button data-go="folders"><svg><use href="#i-folders"/></svg><span>Mape</span></button>
     <button data-go="photos"><svg><use href="#i-image"/></svg><span>Fotke</span></button>
     <button data-go="plan"><svg><use href="#i-plan"/></svg><span>Plan</span></button>
     <button data-go="dupes"><svg><use href="#i-dupes"/></svg><span>Duplikati</span></button>

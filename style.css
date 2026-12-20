@@ -332,3 +332,12 @@ body.dragging .drop { background: #ffe1d9; border-color: #e2604f; }
 .tl-cell.zoomable { cursor: zoom-in; }
 .tl-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
 @media (max-width: 600px) { .tl-cell { width: calc(33.33% - 4px); height: auto; aspect-ratio: 1; } }
+
+.qw { flex: 0 0 150px; }
+.qf { padding-inline: 8px; }
+.qf small { text-align: center; line-height: 1.25; overflow-wrap: anywhere; }
+.qf .kinds { font-size: .75rem; opacity: .85; }
+@media (min-width: 960px) {
+  .quick { grid-template-columns: repeat(auto-fill, minmax(170px, 210px)); }
+  .qw { flex: none; }
+}
